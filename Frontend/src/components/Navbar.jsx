@@ -20,6 +20,7 @@ import {
     ChevronDown,
     Navigation,
     Check,
+    Percent,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../services/api";
@@ -512,6 +513,18 @@ const Navbar = () => {
                     </Link>
 
                     <Link
+                        to="/offers"
+                        className={`flex items-center gap-1.5 hover:text-orange-500 transition-colors ${location.pathname === "/offers" ? "text-orange-500" : ""
+                            }`}
+                    >
+                        <Percent className="w-4 h-4 text-orange-500" />
+                        <span>Offers</span>
+                        <span className="px-1.5 py-0.5 rounded-md bg-orange-500 text-white text-[9px] font-extrabold uppercase">
+                            NEW
+                        </span>
+                    </Link>
+
+                    <Link
                         to="/wishlist"
                         className={`flex items-center gap-1.5 hover:text-orange-500 transition-colors ${location.pathname === "/wishlist" ? "text-orange-500" : ""
                             }`}
@@ -704,6 +717,14 @@ const Navbar = () => {
                         className="py-2 hover:text-orange-500"
                     >
                         All Restaurants
+                    </Link>
+                    <Link
+                        to="/offers"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="py-2 hover:text-orange-500 flex items-center gap-1.5 text-orange-500 font-bold"
+                    >
+                        <Percent className="w-4 h-4" />
+                        <span>Offers &amp; Deals</span>
                     </Link>
                     <Link
                         to="/wishlist"

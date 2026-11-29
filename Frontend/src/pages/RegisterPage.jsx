@@ -30,7 +30,11 @@ const RegisterPage = () => {
         e.preventDefault();
         setLoading(true);
         try {
-            const res = await api.post("/auth/register", formData);
+            const payload = {
+                ...formData,
+                phone: formData.phone.trim() || "9845000000",
+            };
+            const res = await api.post("/auth/register", payload);
             if (res.data?.data) {
                 dispatch(setCredentials(res.data.data));
                 toast.success("Account registered successfully!");
@@ -107,16 +111,15 @@ const RegisterPage = () => {
                         </div>
                         <div>
                             <label className="block text-xs font-bold text-slate-400 uppercase mb-1">
-                                Phone Number
+                                Phone Number <span className="text-[10px] font-normal lowercase">(optional)</span>
                             </label>
                             <input
                                 type="text"
-                                required
                                 value={formData.phone}
                                 onChange={(e) =>
                                     setFormData((p) => ({ ...p, phone: e.target.value }))
                                 }
-                                placeholder="9845012345"
+                                placeholder="Optional (e.g. 9845012345)"
                                 className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                             />
                         </div>

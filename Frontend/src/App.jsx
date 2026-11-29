@@ -19,6 +19,7 @@ import OrderTrackingPage from "./pages/OrderTrackingPage";
 import MyOrdersPage from "./pages/MyOrdersPage";
 import MyProfilePage from "./pages/MyProfilePage";
 import WishlistPage from "./pages/WishlistPage";
+import OffersPage from "./pages/OffersPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 
@@ -60,6 +61,7 @@ function App() {
                         {/* Public & Customer Routes */}
                         <Route path="/" element={<HomePage />} />
                         <Route path="/restaurants" element={<RestaurantListingPage />} />
+                        <Route path="/offers" element={<OffersPage />} />
                         <Route path="/restaurants/:id" element={<RestaurantDetailsPage />} />
                         <Route path="/foods/:id" element={<FoodDetailsPage />} />
                         <Route path="/search" element={<SearchResultsPage />} />

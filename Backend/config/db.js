@@ -17,7 +17,7 @@ const connectDB = async () => {
         });
         isConnected = true;
         if (process.env.NODE_ENV !== "test") {
-            console.log(`MongoDB Connected Successfully: ${conn.connection.host}`);
+            console.log(`MongoDB Connected Successfully...`);
         }
         return conn;
     } catch (err) {

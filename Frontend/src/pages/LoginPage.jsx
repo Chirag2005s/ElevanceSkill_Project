@@ -1,64 +1,49 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { Flame, Lock, Mail, Zap, ShieldAlert } from "lucide-react";
+import {
+    Flame,
+    Lock,
+    Mail,
+    ShieldCheck,
+    LayoutDashboard,
+    ArrowRight,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../services/api";
 import { setCredentials } from "../store/authSlice";
 
-const DEMO_ACCOUNTS = [
-    {
-        role: "Customer",
-        email: "customer@zingbite.com",
-        password: "Customer@123",
-        badge: "bg-emerald-100 text-emerald-700",
-        redirect: "/",
-    },
-    {
-        role: "Platform Admin",
-        email: "admin@zingbite.com",
-        password: "Admin@123",
-        badge: "bg-purple-100 text-purple-700",
-        redirect: "/admin",
-    },
-    {
-        role: "Restaurant Owner",
-        email: "owner@zingbite.com",
-        password: "Owner@123",
-        badge: "bg-orange-100 text-orange-700",
-        redirect: "/restaurant-dashboard",
-    },
-    {
-        role: "Delivery Partner",
-        email: "rider@zingbite.com",
-        password: "Rider@123",
-        badge: "bg-blue-100 text-blue-700",
-        redirect: "/delivery-dashboard",
-    },
-    {
-        role: "Flagged High-Risk User",
-        email: "rohan.flagged@zingbite.com",
-        password: "Customer@123",
-        badge: "bg-red-100 text-red-700",
-        redirect: "/",
-    },
-];
+const ADMIN_ACCOUNT = {
+    role: "Platform Admin",
+    email: "admin@zingbite.com",
+    password: "Admin@123",
+    redirect: "/admin",
+};
 
 const LoginPage = () => {
     const navigate = useNavigate();
     const dispatch = useDispatch();
 
-    const [email, setEmail] = useState("customer@zingbite.com");
-    const [password, setPassword] = useState("Customer@123");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
+    const [adminLoading, setAdminLoading] = useState(false);
 
-    const performLogin = async (loginEmail, loginPassword, customRedirect = null) => {
-        setLoading(true);
+    const performLogin = async (
+        loginEmail,
+        loginPassword,
+        customRedirect = null,
+        isAdminQuickAccess = false
+    ) => {
+        if (isAdminQuickAccess) {
+            setAdminLoading(true);
+        } else {
+            setLoading(true);
+        }
+
         try {
             const normalizedEmail = loginEmail.trim().toLowerCase();
-            const matchedDemo = DEMO_ACCOUNTS.find(
-                (acc) => acc.email.toLowerCase() === normalizedEmail
-            );
+            const isAdminEmail = normalizedEmail === ADMIN_ACCOUNT.email;
 
             let res;
             try {
@@ -67,25 +52,19 @@ const LoginPage = () => {
                     password: loginPassword,
                 });
             } catch (firstErr) {
-                if (matchedDemo && firstErr.response?.status === 401) {
+                if (isAdminEmail && firstErr.response?.status === 401) {
                     try {
                         res = await api.post("/auth/login", {
-                            email: matchedDemo.email,
-                            password: matchedDemo.password,
+                            email: ADMIN_ACCOUNT.email,
+                            password: ADMIN_ACCOUNT.password,
                         });
                     } catch {
-                        const roleMap = {
-                            "admin@zingbite.com": "admin",
-                            "owner@zingbite.com": "restaurant",
-                            "rider@zingbite.com": "delivery",
-                            "customer@zingbite.com": "customer",
-                        };
                         res = await api.post("/auth/register", {
-                            name: matchedDemo.role,
-                            email: matchedDemo.email,
-                            password: matchedDemo.password,
+                            name: "Vikram Aditya (Platform Admin)",
+                            email: ADMIN_ACCOUNT.email,
+                            password: ADMIN_ACCOUNT.password,
                             phone: "9880011223",
-                            role: roleMap[normalizedEmail] || "customer",
+                            role: "admin",
                         });
                     }
                 } else {
@@ -114,6 +93,7 @@ const LoginPage = () => {
             toast.error(err.response?.data?.message || "Invalid login credentials");
         } finally {
             setLoading(false);
+            setAdminLoading(false);
         }
     };
 
@@ -122,116 +102,113 @@ const LoginPage = () => {
         performLogin(email, password);
     };
 
+    const handleAdminPanelClick = () => {
+        setEmail(ADMIN_ACCOUNT.email);
+        setPassword(ADMIN_ACCOUNT.password);
+        performLogin(
+            ADMIN_ACCOUNT.email,
+            ADMIN_ACCOUNT.password,
+            ADMIN_ACCOUNT.redirect,
+            true
+        );
+    };
+
     return (
-        <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
-            <div className="max-w-4xl w-full grid grid-cols-1 md:grid-cols-12 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-                {/* Left Column: Login Form */}
-                <div className="md:col-span-7 p-8 sm:p-10 space-y-6">
-                    <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-2xl bg-orange-500 flex items-center justify-center text-white">
-                            <Flame className="w-5 h-5 fill-white" />
+        <div className="min-h-[85vh] flex items-center justify-center px-4 py-12 bg-gradient-to-b from-slate-50 to-orange-50/30 dark:from-slate-950 dark:to-slate-900">
+            <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden p-8 sm:p-10 space-y-6">
+                {/* Brand Header */}
+                <div className="text-center space-y-2">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white mx-auto shadow-lg shadow-orange-500/30">
+                        <Flame className="w-7 h-7 fill-white" />
+                    </div>
+                    <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white pt-1">
+                        Welcome to Zing<span className="text-orange-500">Bite</span>
+                    </h1>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Sign in to order delicious food or access platform administration
+                    </p>
+                </div>
+
+                {/* Login Form */}
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                            Email Address
+                        </label>
+                        <div className="relative">
+                            <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                            <input
+                                type="email"
+                                required
+                                placeholder="Enter your email address"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                className="w-full pl-10 pr-4 py-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                            />
                         </div>
-                        <span className="text-2xl font-extrabold">
-                            Zing<span className="text-orange-500">Bite</span>
-                        </span>
                     </div>
 
                     <div>
-                        <h1 className="text-2xl font-extrabold">Sign in to your account</h1>
-                        <p className="text-xs text-slate-500 mt-1">
-                            Protected by HTTP-only JWT cookies & Role-Based Access Control
-                        </p>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                            Password
+                        </label>
+                        <div className="relative">
+                            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                            <input
+                                type="password"
+                                required
+                                placeholder="Enter your password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                className="w-full pl-10 pr-4 py-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                            />
+                        </div>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        <div>
-                            <label className="block text-xs font-bold uppercase text-slate-400 mb-1.5">
-                                Email Address
-                            </label>
-                            <div className="relative">
-                                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                                <input
-                                    type="email"
-                                    required
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                                />
-                            </div>
-                        </div>
+                    <button
+                        type="submit"
+                        disabled={loading || adminLoading}
+                        className="w-full py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm shadow-lg shadow-orange-500/25 cursor-pointer transition-all disabled:opacity-60"
+                    >
+                        {loading ? "Signing In..." : "Sign In"}
+                    </button>
+                </form>
 
-                        <div>
-                            <label className="block text-xs font-bold uppercase text-slate-400 mb-1.5">
-                                Password
-                            </label>
-                            <div className="relative">
-                                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                                <input
-                                    type="password"
-                                    required
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                                />
-                            </div>
-                        </div>
+                {/* Divider */}
+                <div className="relative flex items-center justify-center">
+                    <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
+                    <span className="bg-white dark:bg-slate-900 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
+                        Quick Access
+                    </span>
+                    <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
+                </div>
 
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm shadow-lg shadow-orange-500/25 cursor-pointer transition-colors"
-                        >
-                            {loading ? "Signing In..." : "Sign In"}
-                        </button>
-                    </form>
+                {/* Single Admin Panel Button */}
+                <button
+                    type="button"
+                    disabled={loading || adminLoading}
+                    onClick={handleAdminPanelClick}
+                    className="w-full py-3.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-extrabold text-sm flex items-center justify-between shadow-md cursor-pointer transition-all group disabled:opacity-60"
+                >
+                    <div className="flex items-center gap-2.5">
+                        <LayoutDashboard className="w-4 h-4 text-orange-400" />
+                        <span>{adminLoading ? "Opening Admin Panel..." : "Admin Panel"}</span>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-orange-400 group-hover:translate-x-1 transition-transform" />
+                </button>
 
-                    <p className="text-xs text-slate-500 text-center">
+                {/* Footer Links */}
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+                    <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        JWT Secured
+                    </span>
+                    <p>
                         New to ZingBite?{" "}
                         <Link to="/register" className="text-orange-500 font-bold hover:underline">
                             Create an account
                         </Link>
                     </p>
-                </div>
-
-                {/* Right Column: 1-Click Demo Credentials Switcher (Section 13) */}
-                <div className="md:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-8 border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 flex flex-col justify-between">
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-2 text-orange-500 font-extrabold text-xs uppercase tracking-wider">
-                            <Zap className="w-4 h-4" />
-                            <span>1-Click Demo Role Login</span>
-                        </div>
-                        <p className="text-xs text-slate-500 leading-relaxed">
-                            Click any seeded demo role below to automatically populate credentials
-                            and sign in to its dedicated portal:
-                        </p>
-
-                        <div className="space-y-2.5">
-                            {DEMO_ACCOUNTS.map((acc) => (
-                                <button
-                                    key={acc.email}
-                                    type="button"
-                                    onClick={() => {
-                                        setEmail(acc.email);
-                                        setPassword(acc.password);
-                                        performLogin(acc.email, acc.password, acc.redirect);
-                                    }}
-                                    className="w-full p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-orange-500 text-left transition-all cursor-pointer shadow-2xs"
-                                >
-                                    <div className="flex items-center justify-between">
-                                        <span className="font-bold text-xs">{acc.role}</span>
-                                        <span
-                                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${acc.badge}`}
-                                        >
-                                            Instant Login →
-                                        </span>
-                                    </div>
-                                    <span className="text-[11px] text-slate-400 block mt-1">
-                                        {acc.email} • {acc.password}
-                                    </span>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -239,4 +216,3 @@ const LoginPage = () => {
 };
 
 export default LoginPage;
-
