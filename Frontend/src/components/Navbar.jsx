@@ -519,9 +519,9 @@ const Navbar = () => {
                     >
                         <Percent className="w-4 h-4 text-orange-500" />
                         <span>Offers</span>
-                        <span className="px-1.5 py-0.5 rounded-md bg-orange-500 text-white text-[9px] font-extrabold uppercase">
+                        {/* <span className="px-1.5 py-0.5 rounded-md bg-orange-500 text-white text-[9px] font-extrabold uppercase">
                             NEW
-                        </span>
+                        </span> */}
                     </Link>
 
                     <Link
