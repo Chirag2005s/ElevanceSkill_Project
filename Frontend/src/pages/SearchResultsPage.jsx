@@ -12,13 +12,13 @@ import {
 import api from "../services/api";
 import RestaurantCard from "../components/RestaurantCard";
 
-const TYPO_DEMOS = [
-    { label: "birynai (Typo -> Biryani)", q: "birynai" },
-    { label: "panner (Typo -> Paneer)", q: "panner" },
-    { label: "masla dosa (Typo -> Dosa)", q: "masla dosa" },
-    { label: "burgr (Typo -> Burger)", q: "burgr" },
-    { label: "waffel (Typo -> Waffle)", q: "waffel" },
-];
+// const TYPO_DEMOS = [
+//     { label: "birynai (Typo -> Biryani)", q: "birynai" },
+//     { label: "panner (Typo -> Paneer)", q: "panner" },
+//     { label: "masla dosa (Typo -> Dosa)", q: "masla dosa" },
+//     { label: "burgr (Typo -> Burger)", q: "burgr" },
+//     { label: "waffel (Typo -> Waffle)", q: "waffel" },
+// ];
 
 const SearchResultsPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -84,7 +84,7 @@ const SearchResultsPage = () => {
                         </p>
                     </div>
 
-                    {meta && (
+                    {/* {meta && (
                         <div className="flex flex-wrap items-center gap-2">
                             <span
                                 className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 ${meta.cached
@@ -103,7 +103,7 @@ const SearchResultsPage = () => {
                                 </span>
                             )}
                         </div>
-                    )}
+                    )} */}
                 </div>
 
                 {/* Search Input Box */}
@@ -127,7 +127,7 @@ const SearchResultsPage = () => {
                 </div>
 
                 {/* Interactive Typo Tolerance Test Chips */}
-                <div className="mt-3 flex flex-wrap items-center gap-2">
+                {/* <div className="mt-3 flex flex-wrap items-center gap-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         Test Fuzzy Search:
                     </span>
@@ -140,7 +140,7 @@ const SearchResultsPage = () => {
                             {demo.label}
                         </button>
                     ))}
-                </div>
+                </div> */}
 
                 {/* Multi-Filter Controls */}
                 <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">

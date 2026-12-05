@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import {
     Search,
     Sparkles,
@@ -9,11 +9,19 @@ import {
     ShieldCheck,
     Zap,
     ArrowRight,
+    ArrowLeft,
     Tag,
     Star,
+    UtensilsCrossed,
+    Leaf,
+    Plus,
+    Minus,
+    ShoppingBag,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import api from "../services/api";
 import RestaurantCard from "../components/RestaurantCard";
+import { addToCart, updateItemQuantity } from "../store/cartSlice";
 
 const FOOD_CATEGORIES = [
     {
@@ -90,7 +98,9 @@ const TOP_RESTAURANT_CHAIN_IMAGES = {
 
 const HomePage = () => {
     const navigate = useNavigate();
+    const dispatch = useDispatch();
     const { user } = useSelector((state) => state.auth);
+    const { items: cartItems } = useSelector((state) => state.cart);
 
     const [searchQuery, setSearchQuery] = useState("");
     const [recommendations, setRecommendations] = useState([]);
@@ -98,6 +108,14 @@ const HomePage = () => {
     const [restaurants, setRestaurants] = useState([]);
     const [coupons, setCoupons] = useState([]);
     const [loading, setLoading] = useState(true);
+
+    // Explore All Foods view state (Only Food, no Restaurants)
+    const [showAllFoods, setShowAllFoods] = useState(false);
+    const [allFoods, setAllFoods] = useState([]);
+    const [foodsLoading, setFoodsLoading] = useState(false);
+    const [foodCategory, setFoodCategory] = useState("All");
+    const [foodSearch, setFoodSearch] = useState("");
+    const [vegOnlyFoods, setVegOnlyFoods] = useState(false);
 
     useEffect(() => {
         const fetchHomeData = async () => {
@@ -143,6 +161,40 @@ const HomePage = () => {
         fetchHomeData();
     }, [user?._id]);
 
+    const handleExploreAllFoods = async () => {
+        setShowAllFoods(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (allFoods.length > 0) return;
+
+        setFoodsLoading(true);
+        try {
+            const res = await api.get("/foods");
+            if (res.data?.data?.foods) {
+                setAllFoods(res.data.data.foods);
+            }
+        } catch {
+            toast.error("Could not load food items");
+        } finally {
+            setFoodsLoading(false);
+        }
+    };
+
+    const getFoodCartQty = (foodId) => {
+        const found = cartItems.find((i) => i.food._id === foodId);
+        return found ? found.quantity : 0;
+    };
+
+    const handleAddFoodItem = (food) => {
+        const restObj =
+            (typeof food.restaurant === "object" && food.restaurant) ||
+            restaurants[0] || {
+                _id: "zingbite-kitchen",
+                name: "ZingBite Kitchen",
+            };
+        dispatch(addToCart({ food, restaurant: restObj, quantity: 1 }));
+        toast.success(`${food.name} added to cart`);
+    };
+
     const handleHeroSearch = (e) => {
         e.preventDefault();
         if (searchQuery.trim()) {
@@ -151,6 +203,275 @@ const HomePage = () => {
             navigate("/search");
         }
     };
+
+    if (showAllFoods) {
+        const foodCategories = [
+            "All",
+            ...new Set(allFoods.map((f) => f.categoryName || "Recommended")),
+        ];
+
+        const filteredFoods = allFoods.filter((food) => {
+            if (foodCategory !== "All" && (food.categoryName || "Recommended") !== foodCategory) {
+                return false;
+            }
+            if (vegOnlyFoods && !food.isVeg) return false;
+            if (foodSearch.trim()) {
+                const q = foodSearch.toLowerCase();
+                const matchName = (food.name || "").toLowerCase().includes(q);
+                const matchDesc = (food.description || "").toLowerCase().includes(q);
+                const matchCat = (food.categoryName || "").toLowerCase().includes(q);
+                if (!matchName && !matchDesc && !matchCat) return false;
+            }
+            return true;
+        });
+
+        const totalCartItems = cartItems.reduce((s, i) => s + i.quantity, 0);
+
+        return (
+            <div className="min-h-screen pb-24">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+                    {/* Top Header */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <button
+                                type="button"
+                                onClick={() => setShowAllFoods(false)}
+                                className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-500 hover:text-orange-600 mb-2 cursor-pointer"
+                            >
+                                <ArrowLeft className="w-4 h-4" />
+                                <span>Back to Home</span>
+                            </button>
+                            <div className="flex items-center gap-2.5">
+                                <UtensilsCrossed className="w-6 h-6 text-orange-500" />
+                                <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
+                                    Explore All Foods ({filteredFoods.length})
+                                </h1>
+                            </div>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                                Freshly prepared dishes curated for your taste profile — order directly
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Food Search & Filter Controls */}
+                    <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <div className="relative flex-1">
+                                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                                <input
+                                    type="text"
+                                    value={foodSearch}
+                                    onChange={(e) => setFoodSearch(e.target.value)}
+                                    placeholder="Search food dishes (e.g. Biryani, Dosa, Burger, Pizza, Waffle)..."
+                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl text-xs font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                />
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setVegOnlyFoods((v) => !v)}
+                                className={`px-4 py-2.5 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 cursor-pointer shrink-0 ${
+                                    vegOnlyFoods
+                                        ? "bg-emerald-50 border-emerald-500 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                        : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                                }`}
+                            >
+                                <Leaf className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>Pure Veg Only</span>
+                            </button>
+                        </div>
+
+                        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                            {foodCategories.map((cat) => (
+                                <button
+                                    key={cat}
+                                    type="button"
+                                    onClick={() => setFoodCategory(cat)}
+                                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                                        foodCategory === cat
+                                            ? "bg-orange-500 text-white shadow-xs"
+                                            : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-orange-50"
+                                    }`}
+                                >
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* All Foods Grid (Only Food Cards) */}
+                    {foodsLoading ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                                <div
+                                    key={n}
+                                    className="h-80 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse"
+                                />
+                            ))}
+                        </div>
+                    ) : filteredFoods.length === 0 ? (
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800">
+                            <h3 className="text-lg font-bold">No food items match your filter</h3>
+                            <p className="text-sm text-slate-500 mt-1">
+                                Try clearing your search or selecting another category.
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setFoodCategory("All");
+                                    setFoodSearch("");
+                                    setVegOnlyFoods(false);
+                                }}
+                                className="mt-4 px-5 py-2.5 rounded-xl bg-orange-500 text-white text-xs font-bold cursor-pointer"
+                            >
+                                Reset Filters
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                            {filteredFoods.map((food) => {
+                                const qty = getFoodCartQty(food._id);
+                                return (
+                                    <div
+                                        key={food._id}
+                                        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-xl transition-all flex flex-col justify-between"
+                                    >
+                                        <div>
+                                            <Link
+                                                to={`/foods/${food._id}`}
+                                                className="relative h-44 block overflow-hidden bg-slate-100 dark:bg-slate-800"
+                                            >
+                                                <img
+                                                    src={food.image}
+                                                    alt={food.name}
+                                                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                                                    loading="lazy"
+                                                />
+                                                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+
+                                                {food.isBestseller && (
+                                                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-orange-500 text-white text-[10px] font-extrabold flex items-center gap-1 shadow-md">
+                                                        <Sparkles className="w-3 h-3" /> BESTSELLER
+                                                    </span>
+                                                )}
+
+                                                <span
+                                                    className={`absolute top-3 right-3 px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
+                                                        food.isVeg
+                                                            ? "bg-emerald-600 text-white"
+                                                            : "bg-red-600 text-white"
+                                                    }`}
+                                                >
+                                                    {food.isVeg ? "VEG" : "NON-VEG"}
+                                                </span>
+
+                                                <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-xs font-bold">
+                                                    <span className="truncate text-[11px] uppercase tracking-wider text-orange-200">
+                                                        {food.categoryName || "Signature Dish"}
+                                                    </span>
+                                                    <span className="px-2 py-0.5 rounded-lg bg-emerald-600 text-[11px] flex items-center gap-1 shrink-0">
+                                                        <Star className="w-3 h-3 fill-white" />
+                                                        {Number(food.rating || 4.6).toFixed(1)}
+                                                    </span>
+                                                </div>
+                                            </Link>
+
+                                            <div className="p-4 space-y-1.5">
+                                                <Link
+                                                    to={`/foods/${food._id}`}
+                                                    className="font-bold text-base text-slate-900 dark:text-white hover:text-orange-500 transition-colors line-clamp-1 block"
+                                                >
+                                                    {food.name}
+                                                </Link>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
+                                                    {food.description}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div className="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-lg font-extrabold text-slate-900 dark:text-white">
+                                                    ₹{food.discountPrice || food.price}
+                                                </span>
+                                                {food.discountPrice && food.discountPrice < food.price && (
+                                                    <span className="text-xs text-slate-400 line-through">
+                                                        ₹{food.price}
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            {qty === 0 ? (
+                                                <button
+                                                    type="button"
+                                                    disabled={food.isAvailable === false}
+                                                    onClick={() => handleAddFoodItem(food)}
+                                                    className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs uppercase tracking-wider shadow-sm cursor-pointer transition-colors disabled:opacity-50"
+                                                >
+                                                    {food.isAvailable === false ? "Sold Out" : "ADD +"}
+                                                </button>
+                                            ) : (
+                                                <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-orange-500 text-white font-bold text-xs">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            dispatch(
+                                                                updateItemQuantity({
+                                                                    foodId: food._id,
+                                                                    quantity: qty - 1,
+                                                                })
+                                                            )
+                                                        }
+                                                        className="cursor-pointer"
+                                                    >
+                                                        <Minus className="w-3.5 h-3.5" />
+                                                    </button>
+                                                    <span>{qty}</span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            dispatch(
+                                                                updateItemQuantity({
+                                                                    foodId: food._id,
+                                                                    quantity: qty + 1,
+                                                                })
+                                                            )
+                                                        }
+                                                        className="cursor-pointer"
+                                                    >
+                                                        <Plus className="w-3.5 h-3.5" />
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+
+                {totalCartItems > 0 && (
+                    <div className="fixed bottom-4 left-4 right-4 max-w-4xl mx-auto z-40">
+                        <div className="p-4 rounded-2xl bg-emerald-600 text-white shadow-2xl flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <ShoppingBag className="w-5 h-5" />
+                                <span className="font-extrabold text-sm">
+                                    {totalCartItems} item{totalCartItems > 1 ? "s" : ""} in cart
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => navigate("/cart")}
+                                className="px-5 py-2 rounded-xl bg-white text-emerald-700 font-extrabold text-xs uppercase tracking-wider cursor-pointer"
+                            >
+                                View Cart &amp; Checkout →
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen">
@@ -336,13 +657,14 @@ const HomePage = () => {
                                 order velocity
                             </p>
                         </div>
-                        <Link
-                            to="/restaurants"
-                            className="inline-flex items-center gap-1.5 text-sm font-bold text-orange-500 hover:text-orange-600"
+                        <button
+                            type="button"
+                            onClick={handleExploreAllFoods}
+                            className="inline-flex items-center gap-1.5 text-sm font-bold text-orange-500 hover:text-orange-600 cursor-pointer"
                         >
                             <span>Explore All</span>
                             <ArrowRight className="w-4 h-4" />
-                        </Link>
+                        </button>
                     </div>
 
                     {loading ? (
