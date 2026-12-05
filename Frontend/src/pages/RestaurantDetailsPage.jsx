@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import {
     Star,
@@ -131,7 +131,12 @@ const SEATING_OPTIONS = [
 const RestaurantDetailsPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const location = useLocation();
+    const [searchParams] = useSearchParams();
     const dispatch = useDispatch();
+
+    const isDirectFoodOrder =
+        searchParams.get("mode") === "food" || Boolean(location.state?.directFoodOrder);
 
     const bookingSectionRef = useRef(null);
     const menuSectionRef = useRef(null);
@@ -145,7 +150,9 @@ const RestaurantDetailsPage = () => {
     const [reviews, setReviews] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    const [activeSectionTab, setActiveSectionTab] = useState("all"); // "all" | "book" | "menu"
+    const [activeSectionTab, setActiveSectionTab] = useState(
+        isDirectFoodOrder ? "menu" : "all"
+    ); // "all" | "book" | "menu"
     const [selectedCategory, setSelectedCategory] = useState("All");
     const [vegOnlyFilter, setVegOnlyFilter] = useState(false);
     const [menuSearch, setMenuSearch] = useState("");
@@ -167,9 +174,8 @@ const RestaurantDetailsPage = () => {
     const [submittingReview, setSubmittingReview] = useState(false);
 
     useEffect(() => {
-        if (user?.name && !guestName) setGuestName(user.name);
-        if (user?.phone && !guestPhone) setGuestPhone(user.phone);
-    }, [user]);
+        setActiveSectionTab(isDirectFoodOrder ? "menu" : "all");
+    }, [id, isDirectFoodOrder]);
 
     useEffect(() => {
         try {
@@ -192,8 +198,9 @@ const RestaurantDetailsPage = () => {
                     const restObj = res.data.data.restaurant;
                     setRestaurant({
                         ...restObj,
-                        bannerImage:
-                            TOP_RESTAURANT_CHAIN_IMAGES[restObj?.name] || restObj?.bannerImage,
+                        bannerImage: isDirectFoodOrder
+                            ? restObj?.bannerImage
+                            : TOP_RESTAURANT_CHAIN_IMAGES[restObj?.name] || restObj?.bannerImage,
                     });
                     const fetchedFoods = res.data.data.foods || [];
                     setFoods(fetchedFoods.length > 0 ? fetchedFoods : DEFAULT_FALLBACK_MENU);
@@ -405,17 +412,21 @@ const RestaurantDetailsPage = () => {
                         </div>
 
                         <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setActiveSectionTab("book");
-                                    bookingSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-                                }}
-                                className="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-lg cursor-pointer transition-colors"
-                            >
-                                <Calendar className="w-3.5 h-3.5" />
-                                <span>Book a Table</span>
-                            </button>
+                            {!isDirectFoodOrder && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setActiveSectionTab("book");
+                                        bookingSectionRef.current?.scrollIntoView({
+                                            behavior: "smooth",
+                                        });
+                                    }}
+                                    className="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-lg cursor-pointer transition-colors"
+                                >
+                                    <Calendar className="w-3.5 h-3.5" />
+                                    <span>Book a Table</span>
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={() => {
@@ -435,44 +446,48 @@ const RestaurantDetailsPage = () => {
             {/* Mode Switcher Tabs: All | Menu | Book a Table */}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6 p-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
                 <div className="flex flex-wrap items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={() => setActiveSectionTab("all")}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${activeSectionTab === "all"
-                            ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
-                            : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                            }`}
-                    >
-                        Menu & Book Table
-                    </button>
+                    {!isDirectFoodOrder && (
+                        <button
+                            type="button"
+                            onClick={() => setActiveSectionTab("all")}
+                            className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${activeSectionTab === "all"
+                                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+                                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                }`}
+                        >
+                            Menu &amp; Book Table
+                        </button>
+                    )}
                     <button
                         type="button"
                         onClick={() => setActiveSectionTab("menu")}
                         className={`px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-colors cursor-pointer ${activeSectionTab === "menu"
-                            ? "bg-orange-500 text-white shadow-sm"
-                            : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                ? "bg-orange-500 text-white shadow-sm"
+                                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                             }`}
                     >
                         <UtensilsCrossed className="w-3.5 h-3.5" />
                         <span>Order Menu ({foods.length} Dishes)</span>
                     </button>
-                    <button
-                        type="button"
-                        onClick={() => setActiveSectionTab("book")}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-colors cursor-pointer ${activeSectionTab === "book"
-                            ? "bg-orange-500 text-white shadow-sm"
-                            : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                            }`}
-                    >
-                        <Calendar className="w-3.5 h-3.5" />
-                        <span>Book a Table (Dine-In)</span>
-                    </button>
+                    {!isDirectFoodOrder && (
+                        <button
+                            type="button"
+                            onClick={() => setActiveSectionTab("book")}
+                            className={`px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-colors cursor-pointer ${activeSectionTab === "book"
+                                    ? "bg-orange-500 text-white shadow-sm"
+                                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                }`}
+                        >
+                            <Calendar className="w-3.5 h-3.5" />
+                            <span>Book a Table (Dine-In)</span>
+                        </button>
+                    )}
                     <button
                         type="button"
                         onClick={() => setActiveSectionTab("restaurants")}
                         className={`px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-colors cursor-pointer ${activeSectionTab === "restaurants"
-                            ? "bg-orange-500 text-white shadow-sm"
-                            : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                ? "bg-orange-500 text-white shadow-sm"
+                                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                             }`}
                     >
                         <Store className="w-3.5 h-3.5" />
@@ -480,14 +495,16 @@ const RestaurantDetailsPage = () => {
                     </button>
                 </div>
 
-                <span className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5">
-                    <Tag className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Flat 20% OFF on Table Reservations</span>
-                </span>
+                {!isDirectFoodOrder && (
+                    <span className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5">
+                        <Tag className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Flat 20% OFF on Table Reservations</span>
+                    </span>
+                )}
             </div>
 
             {/* Book a Table (Dineout Reservation) Section */}
-            {(activeSectionTab === "all" || activeSectionTab === "book") && (
+            {!isDirectFoodOrder && (activeSectionTab === "all" || activeSectionTab === "book") && (
                 <div
                     ref={bookingSectionRef}
                     className="mb-10 p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-orange-50/80 via-white to-amber-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800/80 border border-orange-200/80 dark:border-slate-800 shadow-sm"

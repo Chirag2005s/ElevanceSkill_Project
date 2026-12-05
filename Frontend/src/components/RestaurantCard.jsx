@@ -36,7 +36,12 @@ const RestaurantCard = ({ restaurant, showRecommendationBadge = false }) => {
 
     return (
         <Link
-            to={`/restaurants/${restaurant._id}`}
+            to={
+                showRecommendationBadge
+                    ? `/restaurants/${restaurant._id}?mode=food`
+                    : `/restaurants/${restaurant._id}`
+            }
+            state={{ directFoodOrder: Boolean(showRecommendationBadge) }}
             className="group block bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
         >
             {/* Image Container */}
