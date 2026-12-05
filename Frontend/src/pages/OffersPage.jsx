@@ -15,6 +15,8 @@ import {
     ShoppingBag,
     Star,
     Flame,
+    Clock,
+    AlertCircle,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../services/api";
@@ -47,6 +49,7 @@ const FALLBACK_COUPONS = [
         title: "50% OFF up to ₹120 on Your First Order",
         minOrderAmount: 199,
         discountText: "FLAT 50% OFF",
+        defaultDurationMinutes: 120,
     },
     {
         _id: "cp-2",
@@ -54,6 +57,7 @@ const FALLBACK_COUPONS = [
         title: "Flat ₹150 OFF on Family Combo Orders",
         minOrderAmount: 499,
         discountText: "SAVE ₹150",
+        defaultDurationMinutes: 240,
     },
     {
         _id: "cp-3",
@@ -61,6 +65,7 @@ const FALLBACK_COUPONS = [
         title: "Flat ₹100 OFF on Royal Dum Biryanis",
         minOrderAmount: 349,
         discountText: "₹100 OFF",
+        defaultDurationMinutes: 45,
     },
     {
         _id: "cp-4",
@@ -68,8 +73,38 @@ const FALLBACK_COUPONS = [
         title: "Zero Delivery Fee on Orders Above ₹249",
         minOrderAmount: 249,
         discountText: "FREE DELIVERY",
+        defaultDurationMinutes: 360,
     },
 ];
+
+const normalizeCouponWithExpiry = (coupon, index = 0, referenceTime = Date.now()) => {
+    const rawExpiry = coupon.validUntil || coupon.expiresAt;
+    let expiryMs = rawExpiry ? new Date(rawExpiry).getTime() : NaN;
+    if (Number.isNaN(expiryMs)) {
+        const fallbackMinutes =
+            coupon.defaultDurationMinutes || [120, 240, 45, 360][index % 4];
+        expiryMs = referenceTime + fallbackMinutes * 60 * 1000;
+    }
+    return {
+        ...coupon,
+        expiresAtMs: expiryMs,
+    };
+};
+
+const formatCouponCountdown = (remainingMs) => {
+    if (remainingMs <= 0) return "Expired";
+    const totalSeconds = Math.floor(remainingMs / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+
+    if (days > 0) {
+        return `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+    }
+    return `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+};
 
 const FALLBACK_OFFER_FOODS = [
     {
@@ -212,8 +247,20 @@ const OffersPage = () => {
     const [copiedCode, setCopiedCode] = useState("");
     const [offerRestaurants, setOfferRestaurants] = useState([]);
     const [offerFoods, setOfferFoods] = useState(FALLBACK_OFFER_FOODS);
-    const [coupons, setCoupons] = useState(FALLBACK_COUPONS);
+    const [coupons, setCoupons] = useState(() =>
+        FALLBACK_COUPONS.map((cp, idx) => normalizeCouponWithExpiry(cp, idx))
+    );
+    const [now, setNow] = useState(() => Date.now());
+    const [showExpiredCoupons, setShowExpiredCoupons] = useState(false);
     const [loading, setLoading] = useState(true);
+
+    // Live 1-second timer to auto-expire coupons according to their expiry time
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setNow(Date.now());
+        }, 1000);
+        return () => clearInterval(interval);
+    }, []);
 
     useEffect(() => {
         const fetchOffersData = async () => {
@@ -275,7 +322,12 @@ const OffersPage = () => {
                     couponRes.status === "fulfilled" &&
                     couponRes.value.data?.data?.coupons?.length
                 ) {
-                    setCoupons(couponRes.value.data.data.coupons);
+                    const loadedAt = Date.now();
+                    setCoupons(
+                        couponRes.value.data.data.coupons.map((cp, idx) =>
+                            normalizeCouponWithExpiry(cp, idx, loadedAt)
+                        )
+                    );
                 }
             } catch {
                 // use fallback offers cleanly
@@ -287,7 +339,36 @@ const OffersPage = () => {
         fetchOffersData();
     }, []);
 
-    const handleCopyCoupon = (code) => {
+    // Auto-expire evaluation for coupons only
+    const couponsWithStatus = coupons.map((cp) => {
+        const remainingMs = (cp.expiresAtMs || 0) - now;
+        const isExpired = remainingMs <= 0 || cp.isActive === false;
+        const isExpiringSoon = !isExpired && remainingMs <= 15 * 60 * 1000;
+        return {
+            ...cp,
+            remainingMs: Math.max(0, remainingMs),
+            isExpired,
+            isExpiringSoon,
+        };
+    });
+
+    const activeCoupons = couponsWithStatus.filter((cp) => !cp.isExpired);
+    const expiredCoupons = couponsWithStatus.filter((cp) => cp.isExpired);
+    const displayedCoupons = showExpiredCoupons ? couponsWithStatus : activeCoupons;
+    const featuredCoupon = activeCoupons[0] || null;
+
+    const handleCopyCoupon = (couponObjOrCode) => {
+        const couponObj =
+            typeof couponObjOrCode === "string"
+                ? couponsWithStatus.find((c) => c.code === couponObjOrCode)
+                : couponObjOrCode;
+        const code = typeof couponObjOrCode === "string" ? couponObjOrCode : couponObj?.code;
+
+        if (!code || couponObj?.isExpired || (couponObj?.expiresAtMs && couponObj.expiresAtMs <= Date.now())) {
+            toast.error("This coupon has expired and can no longer be used.");
+            return;
+        }
+
         navigator.clipboard?.writeText(code).catch(() => {});
         setCopiedCode(code);
         toast.success(`Coupon code ${code} copied! Apply it in Cart.`);
@@ -347,18 +428,29 @@ const OffersPage = () => {
                         </p>
                     </div>
 
-                    <div className="bg-white/15 backdrop-blur-md border border-white/25 rounded-3xl p-5 text-center shrink-0">
+                    <div className="bg-white/15 backdrop-blur-md border border-white/25 rounded-3xl p-5 text-center shrink-0 min-w-[210px]">
                         <span className="text-xs font-extrabold uppercase tracking-widest text-amber-200 block">
-                            Top Code Today
+                            {featuredCoupon ? "Top Active Code" : "Coupons Status"}
                         </span>
                         <span className="text-3xl font-black tracking-wider block mt-1">
-                            ZING50
+                            {featuredCoupon ? featuredCoupon.code : "EXPIRED"}
                         </span>
+                        {featuredCoupon && (
+                            <span className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/25 text-[11px] font-bold text-amber-100">
+                                <Clock className="w-3 h-3" />
+                                Ends in {formatCouponCountdown(featuredCoupon.remainingMs)}
+                            </span>
+                        )}
                         <button
-                            onClick={() => handleCopyCoupon("ZING50")}
-                            className="mt-3 px-4 py-2 rounded-xl bg-white text-orange-600 font-extrabold text-xs cursor-pointer hover:bg-orange-50 transition-colors"
+                            disabled={!featuredCoupon}
+                            onClick={() => featuredCoupon && handleCopyCoupon(featuredCoupon)}
+                            className="mt-3 w-full px-4 py-2 rounded-xl bg-white text-orange-600 font-extrabold text-xs cursor-pointer hover:bg-orange-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {copiedCode === "ZING50" ? "Copied ✓" : "Copy Coupon Code"}
+                            {!featuredCoupon
+                                ? "All Coupons Expired"
+                                : copiedCode === featuredCoupon.code
+                                ? "Copied ✓"
+                                : "Copy Coupon Code"}
                         </button>
                     </div>
                 </div>
@@ -382,7 +474,7 @@ const OffersPage = () => {
                             },
                             {
                                 id: "coupons",
-                                label: `Promo Coupons (${coupons.length})`,
+                                label: `Promo Coupons (${activeCoupons.length})`,
                                 icon: Tag,
                             },
                         ].map((tab) => {
@@ -419,62 +511,161 @@ const OffersPage = () => {
                     </button>
                 </div>
 
-                {/* 1. PROMO COUPONS STRIP */}
+                {/* 1. PROMO COUPONS STRIP (With Real-Time Auto-Expiry) */}
                 {(activeTab === "all" || activeTab === "coupons") && (
                     <section className="space-y-4">
-                        <div className="flex items-center gap-2">
-                            <Tag className="w-5 h-5 text-orange-500" />
-                            <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-                                Verified Promo Coupons &amp; Payment Offers
-                            </h2>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <Tag className="w-5 h-5 text-orange-500" />
+                                    <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+                                        Verified Promo Coupons &amp; Payment Offers
+                                    </h2>
+                                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold">
+                                        {activeCoupons.length} Active
+                                    </span>
+                                    {expiredCoupons.length > 0 && (
+                                        <span className="px-2.5 py-0.5 rounded-full bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 text-[11px] font-extrabold">
+                                            {expiredCoupons.length} Auto-Expired
+                                        </span>
+                                    )}
+                                </div>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                    Coupons automatically expire in real time once their validity timer ends
+                                </p>
+                            </div>
+
+                            {expiredCoupons.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowExpiredCoupons((prev) => !prev)}
+                                    className="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-orange-400 cursor-pointer self-start sm:self-auto"
+                                >
+                                    {showExpiredCoupons
+                                        ? "Hide Expired Coupons"
+                                        : `Show Expired (${expiredCoupons.length})`}
+                                </button>
+                            )}
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            {coupons.map((cp) => (
-                                <div
-                                    key={cp._id || cp.code}
-                                    className="p-5 rounded-2xl bg-gradient-to-br from-orange-50 via-white to-amber-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 border border-orange-200/80 dark:border-slate-700 flex flex-col justify-between gap-4 shadow-2xs"
-                                >
-                                    <div>
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="px-3 py-1 rounded-lg bg-orange-500 text-white text-xs font-black tracking-wider">
-                                                {cp.code}
-                                            </span>
-                                            <span className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">
-                                                {cp.discountText ||
-                                                    (cp.discountType === "percentage"
-                                                        ? `${cp.discountValue}% OFF`
-                                                        : `FLAT ₹${cp.discountValue || 100} OFF`)}
+                        {displayedCoupons.length === 0 ? (
+                            <div className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-2">
+                                <AlertCircle className="w-7 h-7 text-red-500 mx-auto" />
+                                <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                                    All Promo Coupons Have Auto-Expired
+                                </h3>
+                                <p className="text-xs text-slate-500">
+                                    Check back soon for new time-limited coupon offers.
+                                </p>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                {displayedCoupons.map((cp) => (
+                                    <div
+                                        key={cp._id || cp.code}
+                                        className={`p-5 rounded-2xl border flex flex-col justify-between gap-4 shadow-2xs transition-all ${
+                                            cp.isExpired
+                                                ? "bg-slate-100 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 opacity-70"
+                                                : "bg-gradient-to-br from-orange-50 via-white to-amber-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 border-orange-200/80 dark:border-slate-700"
+                                        }`}
+                                    >
+                                        <div>
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span
+                                                    className={`px-3 py-1 rounded-lg text-xs font-black tracking-wider ${
+                                                        cp.isExpired
+                                                            ? "bg-slate-400 text-white line-through"
+                                                            : "bg-orange-500 text-white"
+                                                    }`}
+                                                >
+                                                    {cp.code}
+                                                </span>
+                                                <span
+                                                    className={`text-[11px] font-extrabold ${
+                                                        cp.isExpired
+                                                            ? "text-red-600 dark:text-red-400"
+                                                            : "text-emerald-600 dark:text-emerald-400"
+                                                    }`}
+                                                >
+                                                    {cp.isExpired
+                                                        ? "EXPIRED"
+                                                        : cp.discountText ||
+                                                          (cp.discountType === "percentage"
+                                                              ? `${cp.discountValue}% OFF`
+                                                              : `FLAT ₹${cp.discountValue || 100} OFF`)}
+                                                </span>
+                                            </div>
+
+                                            <h3 className="font-bold text-sm text-slate-900 dark:text-white mt-3">
+                                                {cp.title}
+                                            </h3>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                                Valid on orders above ₹{cp.minOrderAmount || 199}
+                                            </p>
+
+                                            {/* Live Auto-Expiry Countdown Badge */}
+                                            <div
+                                                className={`mt-3 px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between gap-1.5 ${
+                                                    cp.isExpired
+                                                        ? "bg-red-100/80 dark:bg-red-950/60 text-red-700 dark:text-red-300"
+                                                        : cp.isExpiringSoon
+                                                        ? "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 animate-pulse"
+                                                        : "bg-orange-100/70 dark:bg-slate-800 text-orange-700 dark:text-orange-300"
+                                                }`}
+                                            >
+                                                <span className="flex items-center gap-1">
+                                                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                                                    <span>
+                                                        {cp.isExpired
+                                                            ? "Offer Expired"
+                                                            : `Expires in ${formatCouponCountdown(
+                                                                  cp.remainingMs
+                                                              )}`}
+                                                    </span>
+                                                </span>
+                                            </div>
+                                            <span className="block text-[10px] text-slate-400 mt-1">
+                                                Valid until:{" "}
+                                                {new Date(cp.expiresAtMs).toLocaleString([], {
+                                                    day: "2-digit",
+                                                    month: "short",
+                                                    hour: "2-digit",
+                                                    minute: "2-digit",
+                                                })}
                                             </span>
                                         </div>
-                                        <h3 className="font-bold text-sm text-slate-900 dark:text-white mt-3">
-                                            {cp.title}
-                                        </h3>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                            Valid on orders above ₹{cp.minOrderAmount || 199}
-                                        </p>
-                                    </div>
 
-                                    <button
-                                        type="button"
-                                        onClick={() => handleCopyCoupon(cp.code)}
-                                        className="w-full py-2 rounded-xl bg-white dark:bg-slate-800 border border-orange-300 dark:border-slate-700 text-orange-600 dark:text-orange-400 hover:bg-orange-500 hover:text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                                    >
-                                        {copiedCode === cp.code ? (
-                                            <>
-                                                <Check className="w-3.5 h-3.5" />
-                                                <span>Copied Code</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Copy className="w-3.5 h-3.5" />
-                                                <span>Copy Code</span>
-                                            </>
-                                        )}
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
+                                        <button
+                                            type="button"
+                                            disabled={cp.isExpired}
+                                            onClick={() => handleCopyCoupon(cp)}
+                                            className={`w-full py-2 rounded-xl border font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors ${
+                                                cp.isExpired
+                                                    ? "bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-500 cursor-not-allowed"
+                                                    : "bg-white dark:bg-slate-800 border-orange-300 dark:border-slate-700 text-orange-600 dark:text-orange-400 hover:bg-orange-500 hover:text-white cursor-pointer"
+                                            }`}
+                                        >
+                                            {cp.isExpired ? (
+                                                <>
+                                                    <AlertCircle className="w-3.5 h-3.5" />
+                                                    <span>Coupon Expired</span>
+                                                </>
+                                            ) : copiedCode === cp.code ? (
+                                                <>
+                                                    <Check className="w-3.5 h-3.5" />
+                                                    <span>Copied Code</span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Copy className="w-3.5 h-3.5" />
+                                                    <span>Copy Code</span>
+                                                </>
+                                            )}
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </section>
                 )}
 
