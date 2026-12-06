@@ -174,28 +174,31 @@ const LoginPage = () => {
                     </button>
                 </form>
 
-                {/* Divider */}
-                <div className="relative flex items-center justify-center">
-                    <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
-                    <span className="bg-white dark:bg-slate-900 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
-                        Quick Access
-                    </span>
-                    <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
-                </div>
-
-                {/* Single Admin Panel Button */}
-                <button
-                    type="button"
-                    disabled={loading || adminLoading}
-                    onClick={handleAdminPanelClick}
-                    className="w-full py-3.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-extrabold text-sm flex items-center justify-between shadow-md cursor-pointer transition-all group disabled:opacity-60"
-                >
-                    <div className="flex items-center gap-2.5">
-                        <LayoutDashboard className="w-4 h-4 text-orange-400" />
-                        <span>{adminLoading ? "Opening Admin Panel..." : "Admin Panel"}</span>
+                {/* Quick Access Admin Panel (Hidden on Mobile Screens) */}
+                <div className="hidden md:block space-y-6">
+                    {/* Divider */}
+                    <div className="relative flex items-center justify-center">
+                        <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
+                        <span className="bg-white dark:bg-slate-900 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
+                            Quick Access
+                        </span>
+                        <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
                     </div>
-                    <ArrowRight className="w-4 h-4 text-orange-400 group-hover:translate-x-1 transition-transform" />
-                </button>
+
+                    {/* Single Admin Panel Button */}
+                    <button
+                        type="button"
+                        disabled={loading || adminLoading}
+                        onClick={handleAdminPanelClick}
+                        className="w-full py-3.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-extrabold text-sm flex items-center justify-between shadow-md cursor-pointer transition-all group disabled:opacity-60"
+                    >
+                        <div className="flex items-center gap-2.5">
+                            <LayoutDashboard className="w-4 h-4 text-orange-400" />
+                            <span>{adminLoading ? "Opening Admin Panel..." : "Admin Panel"}</span>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-orange-400 group-hover:translate-x-1 transition-transform" />
+                    </button>
+                </div>
 
                 {/* Footer Links */}
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
