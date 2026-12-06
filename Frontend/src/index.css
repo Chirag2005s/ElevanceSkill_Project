@@ -3,6 +3,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   }
@@ -13,6 +19,18 @@
   h4,
   .font-display {
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  }
+}
+
+/* Mobile screen responsiveness & safe spacing for bottom mobile navigation bar */
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: 4.5rem;
+  }
+
+  /* Lift sticky bottom cart bars above the mobile bottom navigation bar */
+  .fixed.bottom-4 {
+    bottom: 4.75rem;
   }
 }
 
