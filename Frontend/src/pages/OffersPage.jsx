@@ -457,24 +457,32 @@ const OffersPage = () => {
             </section>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-                {/* Filter Tabs & Veg Toggle */}
-                <div className="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
+                {/* Filter Tabs & Veg Toggle (Clean 2x2 Grid on Mobile, Inline Bar on Desktop) */}
+                <div className="bg-white dark:bg-slate-900 p-3 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3">
+                    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
                         {[
-                            { id: "all", label: "All Offers & Deals", icon: Sparkles },
+                            {
+                                id: "all",
+                                label: "All Offers & Deals",
+                                mobileLabel: "All Offers",
+                                icon: Sparkles,
+                            },
                             {
                                 id: "restaurants",
                                 label: `Offer Restaurants (${filteredRestaurants.length})`,
+                                mobileLabel: `Restaurants (${filteredRestaurants.length})`,
                                 icon: Store,
                             },
                             {
                                 id: "foods",
                                 label: `Offer Foods & Dishes (${filteredFoods.length})`,
+                                mobileLabel: `Foods (${filteredFoods.length})`,
                                 icon: UtensilsCrossed,
                             },
                             {
                                 id: "coupons",
                                 label: `Promo Coupons (${activeCoupons.length})`,
+                                mobileLabel: `Coupons (${activeCoupons.length})`,
                                 icon: Tag,
                             },
                         ].map((tab) => {
@@ -484,31 +492,37 @@ const OffersPage = () => {
                                     key={tab.id}
                                     type="button"
                                     onClick={() => setActiveTab(tab.id)}
-                                    className={`px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer ${
+                                    className={`px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center sm:justify-start gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
                                         activeTab === tab.id
                                             ? "bg-orange-500 text-white shadow-sm"
                                             : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-orange-50"
                                     }`}
                                 >
-                                    <Icon className="w-3.5 h-3.5" />
-                                    <span>{tab.label}</span>
+                                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                                    <span className="sm:hidden truncate">{tab.mobileLabel}</span>
+                                    <span className="hidden sm:inline">{tab.label}</span>
                                 </button>
                             );
                         })}
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => setVegOnly((v) => !v)}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 cursor-pointer ${
-                            vegOnly
-                                ? "bg-emerald-50 border-emerald-500 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                                : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
-                        }`}
-                    >
-                        <Leaf className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>Pure Veg Deals</span>
-                    </button>
+                    <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 sm:pt-0 sm:border-t-0 flex items-center justify-between sm:justify-end">
+                        <span className="sm:hidden text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                            Dietary Filter
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => setVegOnly((v) => !v)}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                                vegOnly
+                                    ? "bg-emerald-50 border-emerald-500 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                                    : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                            }`}
+                        >
+                            <Leaf className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                            <span>Pure Veg Deals</span>
+                        </button>
+                    </div>
                 </div>
 
                 {/* 1. PROMO COUPONS STRIP (With Real-Time Auto-Expiry) */}

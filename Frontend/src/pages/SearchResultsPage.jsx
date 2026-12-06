@@ -12,13 +12,6 @@ import {
 import api from "../services/api";
 import RestaurantCard from "../components/RestaurantCard";
 
-// const TYPO_DEMOS = [
-//     { label: "birynai (Typo -> Biryani)", q: "birynai" },
-//     { label: "panner (Typo -> Paneer)", q: "panner" },
-//     { label: "masla dosa (Typo -> Dosa)", q: "masla dosa" },
-//     { label: "burgr (Typo -> Burger)", q: "burgr" },
-//     { label: "waffel (Typo -> Waffle)", q: "waffel" },
-// ];
 
 const SearchResultsPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
