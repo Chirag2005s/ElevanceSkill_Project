@@ -124,6 +124,8 @@ const Navbar = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const notifRef = useRef(null);
     const locationRef = useRef(null);
+    const mobileLocationTriggerRef = useRef(null);
+    const locationPanelRef = useRef(null);
 
     const activeLocationLabel =
         selectedLocation?.label || user?.savedAddresses?.[0]?.label || "Indiranagar";
@@ -263,12 +265,28 @@ const Navbar = () => {
             if (notifRef.current && !notifRef.current.contains(e.target)) {
                 setShowNotifDropdown(false);
             }
-            if (locationRef.current && !locationRef.current.contains(e.target)) {
+            const clickedInsideLocation =
+                (locationRef.current && locationRef.current.contains(e.target)) ||
+                (mobileLocationTriggerRef.current &&
+                    mobileLocationTriggerRef.current.contains(e.target)) ||
+                (locationPanelRef.current && locationPanelRef.current.contains(e.target));
+            if (!clickedInsideLocation) {
                 setShowLocationDropdown(false);
             }
         };
+        const handleKeyDown = (e) => {
+            if (e.key === "Escape") {
+                setShowLocationDropdown(false);
+                setShowNotifDropdown(false);
+                setMobileMenuOpen(false);
+            }
+        };
         document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
+        document.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
     }, []);
 
     const handleMarkAllRead = async () => {
@@ -310,194 +328,53 @@ const Navbar = () => {
             <header className="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs">
                 <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
                     {/* Brand Logo & Location Selector */}
-                    <div className="flex items-center gap-2 sm:gap-6 min-w-0">
+                    <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 shrink">
                         <Link to="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
-                            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white shadow-md shadow-orange-500/25 group-hover:scale-105 transition-transform">
-                                <Flame className="w-5 h-5 sm:w-6 sm:h-6 fill-white" />
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white shadow-md shadow-orange-500/25 group-hover:scale-105 transition-transform">
+                                <Flame className="w-5 h-5 fill-white" />
                             </div>
-                            <div>
-                                <span className="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                                    Zing<span className="text-orange-500">Bite</span>
-                                </span>
-                                {/* <span className="block text-[10px] font-semibold uppercase tracking-widest text-slate-400 -mt-1">
-                                Express Delivery
-                            </span> */}
-                            </div>
+                            <span className="text-lg sm:text-xl xl:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+                                Zing<span className="text-orange-500">Bite</span>
+                            </span>
                         </Link>
 
-                        {/* Interactive Location Selector */}
-                        <div className="relative min-w-0" ref={locationRef}>
+                        {/* Desktop / Tablet Location Selector */}
+                        <div className="hidden sm:block min-w-0 shrink" ref={locationRef}>
                             <button
                                 type="button"
-                                onClick={() => setShowLocationDropdown((prev) => !prev)}
-                                className="flex items-center gap-1.5 sm:gap-2 pl-2 sm:pl-4 border-l border-slate-200 dark:border-slate-800 text-xs sm:text-sm hover:text-orange-500 transition-colors cursor-pointer text-left max-w-[130px] sm:max-w-none"
+                                onClick={() => {
+                                    setShowNotifDropdown(false);
+                                    setMobileMenuOpen(false);
+                                    setShowLocationDropdown((prev) => !prev);
+                                }}
+                                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl border transition-all cursor-pointer text-left max-w-[180px] lg:max-w-[175px] xl:max-w-[235px] ${
+                                    showLocationDropdown
+                                        ? "bg-orange-50/80 dark:bg-orange-950/40 border-orange-400 shadow-xs"
+                                        : "bg-slate-50/90 dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-700/80 hover:border-orange-400"
+                                }`}
                             >
                                 <MapPin className="w-4 h-4 text-orange-500 shrink-0" />
-                                <div className="truncate max-w-[85px] sm:max-w-[220px]">
-                                    <span className="font-bold text-slate-800 dark:text-slate-100 border-b-2 border-orange-500 pb-0.5">
-                                        {activeLocationLabel}
-                                    </span>
-                                    <span className="hidden sm:inline text-slate-500 dark:text-slate-400 text-xs ml-1.5">
+                                <div className="min-w-0 flex-1 overflow-hidden">
+                                    <div className="flex items-center gap-1">
+                                        <span className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+                                            {activeLocationLabel}
+                                        </span>
+                                        <ChevronDown
+                                            className={`w-3.5 h-3.5 text-orange-500 shrink-0 transition-transform ${
+                                                showLocationDropdown ? "rotate-180" : ""
+                                            }`}
+                                        />
+                                    </div>
+                                    <span className="block text-[10px] text-slate-500 dark:text-slate-400 truncate leading-tight">
                                         {activeLocationStreet}
                                     </span>
                                 </div>
-                                <ChevronDown
-                                    className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 shrink-0 transition-transform ${showLocationDropdown ? "rotate-180" : ""
-                                        }`}
-                                />
                             </button>
-
-                            {showLocationDropdown && (
-                                <div className="fixed left-3 right-3 top-[68px] sm:absolute sm:left-0 sm:right-auto sm:top-auto sm:mt-3 sm:w-96 max-h-[80vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 z-50 space-y-4">
-                                    <div className="flex items-center justify-between">
-                                        <div>
-                                            <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">
-                                                Select Delivery Location
-                                            </h4>
-                                            <p className="text-[11px] text-slate-500">
-                                                Choose your area for accurate delivery time & fees
-                                            </p>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowLocationDropdown(false)}
-                                            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer"
-                                        >
-                                            <X className="w-4 h-4" />
-                                        </button>
-                                    </div>
-
-                                    {/* Detect Current GPS Button */}
-                                    <button
-                                        type="button"
-                                        onClick={handleDetectCurrentGps}
-                                        disabled={detectingGps}
-                                        className="w-full p-3 rounded-xl bg-orange-50 dark:bg-orange-950/50 border border-orange-200 dark:border-orange-800/60 text-orange-600 dark:text-orange-400 hover:bg-orange-100 transition-colors flex items-center gap-2.5 text-xs font-extrabold cursor-pointer"
-                                    >
-                                        <Navigation
-                                            className={`w-4 h-4 shrink-0 ${detectingGps ? "animate-spin" : ""
-                                                }`}
-                                        />
-                                        <span>
-                                            {detectingGps
-                                                ? "Detecting your GPS location..."
-                                                : "Use My Current GPS Location"}
-                                        </span>
-                                    </button>
-
-                                    {/* Custom Area / Street Input */}
-                                    <form onSubmit={handleCustomLocationSubmit} className="flex gap-2">
-                                        <input
-                                            type="text"
-                                            value={locationSearch}
-                                            onChange={(e) => setLocationSearch(e.target.value)}
-                                            placeholder="Enter area, street or pincode..."
-                                            className="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                                        />
-                                        <button
-                                            type="submit"
-                                            className="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold cursor-pointer shrink-0"
-                                        >
-                                            Set
-                                        </button>
-                                    </form>
-
-                                    {/* Saved User Addresses */}
-                                    {isAuthenticated &&
-                                        Array.isArray(user?.savedAddresses) &&
-                                        user.savedAddresses.length > 0 && (
-                                            <div className="space-y-1.5">
-                                                <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
-                                                    Saved Addresses
-                                                </span>
-                                                <div className="space-y-1.5 max-h-32 overflow-y-auto">
-                                                    {user.savedAddresses.map((addr, idx) => {
-                                                        const isSelected =
-                                                            activeLocationStreet === addr.street;
-                                                        return (
-                                                            <button
-                                                                key={addr._id || idx}
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    applyLocationSelection({
-                                                                        label: addr.label || "Saved",
-                                                                        street: addr.street,
-                                                                        pincode: addr.pincode,
-                                                                    })
-                                                                }
-                                                                className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${isSelected
-                                                                    ? "bg-orange-50/70 border-orange-400 dark:bg-orange-950/30"
-                                                                    : "border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
-                                                                    }`}
-                                                            >
-                                                                <div className="truncate">
-                                                                    <span className="text-xs font-bold block text-slate-800 dark:text-slate-100">
-                                                                        {addr.label}
-                                                                    </span>
-                                                                    <span className="text-[11px] text-slate-500 truncate block">
-                                                                        {addr.street}
-                                                                    </span>
-                                                                </div>
-                                                                {isSelected && (
-                                                                    <Check className="w-4 h-4 text-orange-500 shrink-0" />
-                                                                )}
-                                                            </button>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </div>
-                                        )}
-
-                                    {/* Popular Bengaluru Hubs */}
-                                    <div className="space-y-1.5">
-                                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
-                                            Popular Delivery Hubs in Bengaluru
-                                        </span>
-                                        <div className="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto">
-                                            {POPULAR_LOCATIONS.filter(
-                                                (loc) =>
-                                                    !locationSearch.trim() ||
-                                                    loc.label
-                                                        .toLowerCase()
-                                                        .includes(locationSearch.toLowerCase()) ||
-                                                    loc.street
-                                                        .toLowerCase()
-                                                        .includes(locationSearch.toLowerCase())
-                                            ).map((loc) => {
-                                                const isSelected = activeLocationLabel === loc.label;
-                                                return (
-                                                    <button
-                                                        key={loc.label}
-                                                        type="button"
-                                                        onClick={() => applyLocationSelection(loc)}
-                                                        className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${isSelected
-                                                            ? "bg-orange-500 text-white border-orange-500 shadow-2xs"
-                                                            : "bg-slate-50 dark:bg-slate-800/70 border-slate-200/70 dark:border-slate-700 hover:border-orange-400 text-slate-700 dark:text-slate-200"
-                                                            }`}
-                                                    >
-                                                        <div className="text-xs font-bold truncate">
-                                                            {loc.label}
-                                                        </div>
-                                                        <div
-                                                            className={`text-[10px] truncate ${isSelected
-                                                                ? "text-orange-100"
-                                                                : "text-slate-400"
-                                                                }`}
-                                                        >
-                                                            {loc.pincode}
-                                                        </div>
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
                         </div>
                     </div>
 
                     {/* Desktop Navigation Links */}
-                    <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-sm font-semibold text-slate-700 dark:text-slate-200 shrink-0">
                         {/* <Link
                         to="/search"
                         className={`flex items-center gap-2 hover:text-orange-500 transition-colors ${location.pathname === "/search" ? "text-orange-500" : ""
@@ -696,13 +573,53 @@ const Navbar = () => {
 
                         {/* Mobile Hamburger */}
                         <button
-                            onClick={() => setMobileMenuOpen((p) => !p)}
+                            onClick={() => {
+                                setShowLocationDropdown(false);
+                                setShowNotifDropdown(false);
+                                setMobileMenuOpen((p) => !p);
+                            }}
                             aria-label="Toggle Menu"
                             className="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 cursor-pointer"
                         >
                             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                         </button>
                     </div>
+                </div>
+
+                {/* Dedicated Full-Width Mobile Location Bar (Clean Flexbox — Zero Overlap) */}
+                <div
+                    ref={mobileLocationTriggerRef}
+                    className="sm:hidden border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/90 dark:bg-slate-900 px-3 py-2"
+                >
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setMobileMenuOpen(false);
+                            setShowNotifDropdown(false);
+                            setShowLocationDropdown((prev) => !prev);
+                        }}
+                        className="w-full flex items-center justify-between gap-2 text-left cursor-pointer overflow-hidden"
+                    >
+                        <div className="flex items-center gap-2 flex-1 min-w-0 overflow-hidden">
+                            <MapPin className="w-4 h-4 text-orange-500 shrink-0" />
+                            <div className="flex-1 min-w-0 truncate text-xs">
+                                <span className="font-extrabold text-slate-900 dark:text-white">
+                                    {activeLocationLabel}
+                                </span>
+                                <span className="text-[11px] text-slate-500 dark:text-slate-400 ml-1.5">
+                                    • {activeLocationStreet}
+                                </span>
+                            </div>
+                        </div>
+                        <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-orange-500 shrink-0 pl-1">
+                            <span>Change</span>
+                            <ChevronDown
+                                className={`w-3.5 h-3.5 transition-transform ${
+                                    showLocationDropdown ? "rotate-180" : ""
+                                }`}
+                            />
+                        </span>
+                    </button>
                 </div>
 
                 {/* Mobile Dropdown Menu */}
@@ -763,6 +680,205 @@ const Navbar = () => {
                     </div>
                 )}
             </header>
+
+            {/* Swiggy-Style Clean Slide-Over Location Drawer (Zero Overlap with Navbar or Page Content) */}
+            {showLocationDropdown && (
+                <div className="fixed inset-0 z-[70] flex">
+                    {/* Dark Backdrop */}
+                    <div
+                        onClick={() => setShowLocationDropdown(false)}
+                        className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+                    />
+
+                    {/* Slide-Over Left Drawer Panel */}
+                    <div
+                        ref={locationPanelRef}
+                        className="relative z-10 w-full max-w-[380px] sm:max-w-[420px] h-full bg-white dark:bg-slate-900 shadow-2xl border-r border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden"
+                    >
+                        {/* Drawer Header */}
+                        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white dark:bg-slate-900">
+                            <div className="flex items-center gap-2.5">
+                                <div className="w-9 h-9 rounded-xl bg-orange-500/10 text-orange-500 flex items-center justify-center">
+                                    <MapPin className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">
+                                        Select Delivery Location
+                                    </h4>
+                                    <p className="text-[11px] text-slate-500">
+                                        Accurate delivery ETA &amp; surge pricing
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowLocationDropdown(false)}
+                                aria-label="Close Location Drawer"
+                                className="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 cursor-pointer"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        {/* Drawer Scrollable Content */}
+                        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+                            {/* Currently Active Delivery Location */}
+                            <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60 flex items-start gap-2.5">
+                                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 mt-1 shrink-0" />
+                                <div className="min-w-0">
+                                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block">
+                                        Currently Delivering To
+                                    </span>
+                                    <p className="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5">
+                                        {activeLocationLabel}
+                                    </p>
+                                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                                        {activeLocationStreet}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Custom Area / Street Input */}
+                            <form onSubmit={handleCustomLocationSubmit} className="flex gap-2">
+                                <div className="relative flex-1">
+                                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                    <input
+                                        type="text"
+                                        value={locationSearch}
+                                        onChange={(e) => setLocationSearch(e.target.value)}
+                                        placeholder="Search area, street or pincode..."
+                                        className="w-full pl-9 pr-3 py-3 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                    />
+                                </div>
+                                <button
+                                    type="submit"
+                                    className="px-4 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold cursor-pointer shrink-0 transition-colors"
+                                >
+                                    Set
+                                </button>
+                            </form>
+
+                            {/* Detect Current GPS Button */}
+                            <button
+                                type="button"
+                                onClick={handleDetectCurrentGps}
+                                disabled={detectingGps}
+                                className="w-full p-3.5 rounded-2xl bg-orange-50 dark:bg-orange-950/50 border border-orange-200 dark:border-orange-800/60 text-orange-600 dark:text-orange-400 hover:bg-orange-100 dark:hover:bg-orange-950/80 transition-colors flex items-center gap-3 text-left cursor-pointer"
+                            >
+                                <Navigation
+                                    className={`w-5 h-5 shrink-0 ${
+                                        detectingGps ? "animate-spin" : ""
+                                    }`}
+                                />
+                                <div>
+                                    <span className="text-xs font-extrabold block">
+                                        {detectingGps
+                                            ? "Detecting your GPS location..."
+                                            : "Get Current Location"}
+                                    </span>
+                                    <span className="text-[11px] text-orange-500/80 dark:text-orange-300/80 block">
+                                        Using browser GPS coordinates
+                                    </span>
+                                </div>
+                            </button>
+
+                            {/* Saved User Addresses */}
+                            {isAuthenticated &&
+                                Array.isArray(user?.savedAddresses) &&
+                                user.savedAddresses.length > 0 && (
+                                    <div className="space-y-2">
+                                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                                            Saved Addresses
+                                        </span>
+                                        <div className="space-y-2">
+                                            {user.savedAddresses.map((addr, idx) => {
+                                                const isSelected =
+                                                    activeLocationStreet === addr.street;
+                                                return (
+                                                    <button
+                                                        key={addr._id || idx}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            applyLocationSelection({
+                                                                label: addr.label || "Saved",
+                                                                street: addr.street,
+                                                                pincode: addr.pincode,
+                                                            })
+                                                        }
+                                                        className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                                                            isSelected
+                                                                ? "bg-orange-50/80 border-orange-400 dark:bg-orange-950/30"
+                                                                : "border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
+                                                        }`}
+                                                    >
+                                                        <div className="min-w-0">
+                                                            <span className="text-xs font-bold block text-slate-900 dark:text-slate-100">
+                                                                {addr.label}
+                                                            </span>
+                                                            <span className="text-[11px] text-slate-500 truncate block">
+                                                                {addr.street}
+                                                            </span>
+                                                        </div>
+                                                        {isSelected && (
+                                                            <Check className="w-4 h-4 text-orange-500 shrink-0" />
+                                                        )}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                            {/* Popular Bengaluru Hubs */}
+                            <div className="space-y-2">
+                                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                                    Popular Delivery Hubs in Bengaluru
+                                </span>
+                                <div className="grid grid-cols-2 gap-2.5">
+                                    {POPULAR_LOCATIONS.filter(
+                                        (loc) =>
+                                            !locationSearch.trim() ||
+                                            loc.label
+                                                .toLowerCase()
+                                                .includes(locationSearch.toLowerCase()) ||
+                                            loc.street
+                                                .toLowerCase()
+                                                .includes(locationSearch.toLowerCase()) ||
+                                            loc.pincode.includes(locationSearch.trim())
+                                    ).map((loc) => {
+                                        const isSelected = activeLocationLabel === loc.label;
+                                        return (
+                                            <button
+                                                key={loc.label}
+                                                type="button"
+                                                onClick={() => applyLocationSelection(loc)}
+                                                className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                                                    isSelected
+                                                        ? "bg-orange-500 text-white border-orange-500 shadow-sm"
+                                                        : "bg-slate-50 dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-700 hover:border-orange-400 text-slate-700 dark:text-slate-200"
+                                                }`}
+                                            >
+                                                <div className="text-xs font-extrabold truncate">
+                                                    {loc.label}
+                                                </div>
+                                                <div
+                                                    className={`text-[10px] truncate mt-0.5 ${
+                                                        isSelected
+                                                            ? "text-orange-100"
+                                                            : "text-slate-400"
+                                                    }`}
+                                                >
+                                                    Bengaluru • {loc.pincode}
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Mobile App-Style Fixed Bottom Navigation Bar */}
             <nav
