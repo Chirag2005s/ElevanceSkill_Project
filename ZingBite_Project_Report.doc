@@ -1,0 +1,704 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8" />
+<title>ZingBite Food Delivery Platform — Project &amp; QA Audit Report</title>
+<!--[if gte mso 9]>
+<xml>
+  <w:WordDocument>
+    <w:View>Print</w:View>
+    <w:Zoom>100</w:Zoom>
+    <w:DoNotOptimizeForBrowser/>
+  </w:WordDocument>
+</xml>
+<![endif]-->
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 2cm 1.8cm 2cm 1.8cm;
+  }
+  body {
+    font-family: "Calibri", "Segoe UI", Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+  }
+  .cover-banner {
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 24px 28px;
+    border-bottom: 6px solid #ea580c;
+    margin-bottom: 18px;
+  }
+  .cover-kicker {
+    font-size: 9pt;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #fb923c;
+    font-weight: bold;
+    margin: 0 0 6px 0;
+  }
+  .cover-title {
+    font-size: 22pt;
+    font-weight: bold;
+    color: #ffffff;
+    margin: 0 0 6px 0;
+  }
+  .cover-subtitle {
+    font-size: 11pt;
+    color: #cbd5e1;
+    margin: 0;
+  }
+  .meta-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 18px;
+    font-size: 9.5pt;
+  }
+  .meta-table td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 10px;
+  }
+  .meta-label {
+    background-color: #f8fafc;
+    font-weight: bold;
+    color: #334155;
+    width: 22%;
+  }
+  .summary-grid {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 8px 0;
+    margin: 12px 0 18px 0;
+  }
+  .kpi-box {
+    border: 1px solid #e2e8f0;
+    padding: 10px 8px;
+    text-align: center;
+    background-color: #f8fafc;
+  }
+  .kpi-num {
+    font-size: 18pt;
+    font-weight: bold;
+    margin: 0;
+  }
+  .kpi-label {
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    color: #475569;
+    font-weight: bold;
+    margin: 2px 0 0 0;
+  }
+  .c-crit { color: #b91c1c; border-top: 4px solid #dc2626; }
+  .c-high { color: #c2410c; border-top: 4px solid #ea580c; }
+  .c-med  { color: #a16207; border-top: 4px solid #eab308; }
+  .c-ux   { color: #1d4ed8; border-top: 4px solid #2563eb; }
+  .c-lint { color: #0f766e; border-top: 4px solid #0d9488; }
+
+  h1 {
+    font-size: 15pt;
+    color: #0f172a;
+    border-bottom: 2px solid #ea580c;
+    padding-bottom: 4px;
+    margin-top: 22px;
+    margin-bottom: 10px;
+    page-break-after: avoid;
+  }
+  h2 {
+    font-size: 12pt;
+    color: #c2410c;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 6px 0 10px 0;
+  }
+  ul {
+    margin: 4px 0 10px 18px;
+    padding: 0;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+  table.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 16px 0;
+    font-size: 9pt;
+  }
+  table.report-table th {
+    background-color: #0f172a;
+    color: #ffffff;
+    font-weight: bold;
+    text-align: left;
+    padding: 7px 8px;
+    border: 1px solid #0f172a;
+  }
+  table.report-table td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    vertical-align: top;
+  }
+  table.report-table tr:nth-child(even) td {
+    background-color: #f8fafc;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 6px;
+    font-size: 8pt;
+    font-weight: bold;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .b-crit { background-color: #fee2e2; color: #991b1b; }
+  .b-high { background-color: #ffedd5; color: #9a3412; }
+  .b-med  { background-color: #fef9c3; color: #854d0e; }
+  .b-ux   { background-color: #dbeafe; color: #1e40af; }
+  .b-ok   { background-color: #dcfce7; color: #166534; }
+  .code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8.5pt;
+    background-color: #f1f5f9;
+    padding: 1px 3px;
+    color: #0f172a;
+  }
+  .callout {
+    background-color: #fff7ed;
+    border-left: 4px solid #ea580c;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 9.5pt;
+  }
+  .callout-info {
+    background-color: #f0f9ff;
+    border-left: 4px solid #0284c7;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 9.5pt;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  .footer-note {
+    margin-top: 24px;
+    padding-top: 10px;
+    border-top: 1px solid #cbd5e1;
+    font-size: 8.5pt;
+    color: #64748b;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER BANNER -->
+<div class="cover-banner">
+  <p class="cover-kicker">Full-Stack Technical Review &amp; Quality Assurance Audit</p>
+  <p class="cover-title">ZingBite Food Delivery Platform</p>
+  <p class="cover-subtitle">Project Architecture Overview, Feature Inventory, Bugs, Security Findings, UX Issues &amp; Fix Roadmap</p>
+</div>
+
+<!-- METADATA TABLE -->
+<table class="meta-table">
+  <tr>
+    <td class="meta-label">Project Workspace</td>
+    <td><span class="code">c:\Users\DELL\Desktop\Swiggy Project</span> (Frontend + Backend)</td>
+    <td class="meta-label">Report Date</td>
+    <td>December 7, 2026</td>
+  </tr>
+  <tr>
+    <td class="meta-label">Frontend URL (Vercel)</td>
+    <td>https://elevance-skill-project-two.vercel.app/</td>
+    <td class="meta-label">Backend API (Render)</td>
+    <td>https://elevanceskill-project.onrender.com/api</td>
+  </tr>
+  <tr>
+    <td class="meta-label">Audit Mode</td>
+    <td>Strict Read-Only Codebase &amp; Static Analysis (Zero Source Files Modified)</td>
+    <td class="meta-label">Linter Result</td>
+    <td><span class="badge b-ok">0 Errors</span> &nbsp; <span class="badge b-med">32 Warnings</span> (oxlint)</td>
+  </tr>
+</table>
+
+<!-- EXECUTIVE SUMMARY -->
+<h1>1. Executive Summary</h1>
+<p>
+  <strong>ZingBite</strong> is a full-stack online food delivery web application modeled after Swiggy/Zomato, built with a
+  <strong>React 19 + Vite + Redux Toolkit + Tailwind CSS v4 + Framer Motion</strong> frontend and a
+  <strong>Node.js + Express 5 + MongoDB (Mongoose) + Socket.IO + Redis + Razorpay</strong> backend.
+  It spans four role-based portals (Customer, Restaurant Partner, Delivery Rider, and Platform Admin) and includes specialized engines for
+  fuzzy search, dynamic surge pricing, fraud risk scoring, geospatial delivery partner assignment, real-time order tracking, and recommendations.
+</p>
+<p>
+  A thorough read-only review of the codebase, API contracts, Redux state logic, security controls, and frontend linter output confirms
+  that while the feature breadth and UI design are strong, there are <strong>32 confirmed issues</strong> spanning security, checkout pricing
+  accuracy, data persistence, session handling, and mobile/desktop UX that should be resolved before production release.
+</p>
+
+<!-- KPI SCORECARD -->
+<table class="summary-grid">
+  <tr>
+    <td class="kpi-box c-crit">
+      <p class="kpi-num">9</p>
+      <p class="kpi-label">Critical / Security</p>
+    </td>
+    <td class="kpi-box c-high">
+      <p class="kpi-num">9</p>
+      <p class="kpi-label">High Functional</p>
+    </td>
+    <td class="kpi-box c-med">
+      <p class="kpi-num">8</p>
+      <p class="kpi-label">Medium Reliability</p>
+    </td>
+    <td class="kpi-box c-ux">
+      <p class="kpi-num">6</p>
+      <p class="kpi-label">UX &amp; Performance</p>
+    </td>
+    <td class="kpi-box c-lint">
+      <p class="kpi-num">32</p>
+      <p class="kpi-label">Oxlint Warnings</p>
+    </td>
+  </tr>
+</table>
+
+<div class="callout-info">
+  <strong>Audit Scope Note:</strong> All source files were inspected strictly read-only without changing any project code or data.
+  Automated Chrome DevTools live inspection could not attach because Chrome remote debugging was disabled
+  (<span class="code">DevToolsActivePort</span> not present); therefore, all findings below are 100% verified directly from the
+  project source code, routing/API contracts, and <span class="code">oxlint</span> static analysis.
+</div>
+
+<!-- ARCHITECTURE & TECH STACK -->
+<h1>2. Project Architecture &amp; Technology Stack</h1>
+
+<table class="report-table">
+  <thead>
+    <tr>
+      <th style="width: 20%;">Layer</th>
+      <th style="width: 35%;">Technologies &amp; Versions</th>
+      <th style="width: 45%;">Key Responsibilities</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Frontend Web App</strong></td>
+      <td>React 19.3.1, Vite 8.3.5, React Router 7.18.5, Redux Toolkit 2.14.0, Tailwind CSS 4.3.5, Framer Motion 14.12.0, Lucide React, React Hot Toast, Axios 1.21.1, Socket.IO Client 4.8.4</td>
+      <td>18 routed pages across Customer, Restaurant, Delivery, and Admin portals; Swiggy-style location drawer; animated page transitions; mobile bottom nav; cart &amp; coupon workflows; live Socket.IO order tracking.</td>
+    </tr>
+    <tr>
+      <td><strong>Backend REST &amp; Realtime API</strong></td>
+      <td>Node.js, Express 5.3.0, Mongoose 9.11.4 (MongoDB), Socket.IO 4.8.3, IORedis 5.10.0, Fuse.js 7.1.0, Razorpay 2.9.6, Cloudinary 2.9.0, Multer 2.1.1, Helmet 8.3.0, JWT, Bcryptjs, Express Rate Limit</td>
+      <td>12 mounted API route modules (<span class="code">/api/auth</span> through <span class="code">/api/notifications</span>), image upload endpoint, 8-stage order lifecycle state machine, surge pricing, fraud risk scoring, geospatial rider matching, and recommendations.</td>
+    </tr>
+    <tr>
+      <td><strong>Deployment &amp; Proxy</strong></td>
+      <td>Vercel (Frontend SPA + <span class="code">/api/*</span> rewrite in <span class="code">Frontend/vercel.json</span>) + Render (Node/Express Backend)</td>
+      <td>Vercel rewrites <span class="code">/api/:path*</span> to Render; <span class="code">Frontend/src/services/api.js</span> includes automatic Render fallback retry; <span class="code">Backend/app.js</span> includes Linux case-insensitive module resolver.</td>
+    </tr>
+    <tr>
+      <td><strong>Testing &amp; Linting</strong></td>
+      <td>Oxlint 1.89.0 (Frontend); Jest 30.3.0 &amp; Supertest 7.2.2 (Backend devDependencies)</td>
+      <td>Frontend passes <span class="code">npm run lint</span> with 0 errors and 32 warnings; production bundle builds cleanly (~843 kB single JS chunk).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2.1 Application Routes &amp; Backend API Inventory</h2>
+<table class="report-table">
+  <thead>
+    <tr>
+      <th style="width: 28%;">Category</th>
+      <th style="width: 72%;">Implemented Modules / Routes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Public &amp; Customer Routes (9)</strong></td>
+      <td>
+        <span class="code">/</span> (HomePage), <span class="code">/restaurants</span> (RestaurantListingPage),
+        <span class="code">/offers</span> (OffersPage), <span class="code">/restaurants/:id</span> (RestaurantDetailsPage),
+        <span class="code">/foods/:id</span> (FoodDetailsPage), <span class="code">/search</span> (SearchResultsPage),
+        <span class="code">/cart</span> (CartPage), <span class="code">/login</span> (LoginPage), <span class="code">/register</span> (RegisterPage)
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Protected Customer Routes (6)</strong></td>
+      <td>
+        <span class="code">/checkout</span> (CheckoutPage), <span class="code">/payment/:orderId</span> (PaymentPage),
+        <span class="code">/orders/:orderId</span> (OrderTrackingPage), <span class="code">/my-orders</span> (MyOrdersPage),
+        <span class="code">/profile</span> (MyProfilePage), <span class="code">/wishlist</span> (WishlistPage)
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Role-Protected Dashboards (3)</strong></td>
+      <td>
+        <span class="code">/admin</span> (AdminDashboardPage),
+        <span class="code">/restaurant-dashboard</span> (RestaurantDashboardPage),
+        <span class="code">/delivery-dashboard</span> (DeliveryDashboardPage)
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Backend API Mounts (12 + Health/Upload)</strong></td>
+      <td>
+        <span class="code">/api/auth</span>, <span class="code">/api/users</span>, <span class="code">/api/restaurants</span>,
+        <span class="code">/api/foods</span>, <span class="code">/api/orders</span>, <span class="code">/api/payments</span>,
+        <span class="code">/api/delivery</span>, <span class="code">/api/admin</span>, <span class="code">/api/fraud</span>,
+        <span class="code">/api/surge</span>, <span class="code">/api/recommendations</span>, <span class="code">/api/notifications</span>,
+        plus <span class="code">/api/health</span> &amp; <span class="code">/api/upload</span>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2.2 Key Implemented Highlights</h2>
+<ul>
+  <li><strong>Customer Discovery &amp; Ordering:</strong> Hero search, cuisine categories, personalized Taste Profile recommendations, "Explore All Foods" view, restaurant detail pages with menu filtering, dine-in Table Booking UI, add-on customization, and COD / Razorpay test payment flows.</li>
+  <li><strong>Offers &amp; Auto-Expiring Coupons:</strong> Dedicated <span class="code">/offers</span> hub with real-time 1-second coupon countdown timers, automatic expiry locking, and a responsive 2&times;2 mobile filter grid.</li>
+  <li><strong>Navigation &amp; Mobile Experience:</strong> Swiggy-style slide-over Location Drawer with GPS hub matching, mobile bottom navigation bar, desktop-only Admin quick-access button on Login, and Framer Motion page transitions with top scroll progress indicator.</li>
+  <li><strong>Enterprise Portals:</strong> Restaurant Partner order/menu console, Delivery Rider assignment console, and Admin Dashboard featuring left sidebar navigation, High/Medium/Low Risk monitoring, and Table Booking management.</li>
+</ul>
+
+<!-- PAGE BREAK BEFORE AUDIT FINDINGS -->
+<div class="page-break"></div>
+
+<h1>3. Critical Bugs &amp; Security Findings (P0)</h1>
+<p>These 9 issues represent severe security vulnerabilities, broken access controls, or application-crash risks and should be fixed immediately.</p>
+
+<table class="report-table">
+  <thead>
+    <tr>
+      <th style="width: 6%;">ID</th>
+      <th style="width: 24%;">Issue Title</th>
+      <th style="width: 22%;">File &amp; Lines</th>
+      <th style="width: 26%;">Root Cause &amp; Impact</th>
+      <th style="width: 22%;">Recommended Fix</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge b-crit">C-01</span></td>
+      <td><strong>Public Registration Allows Admin Privilege Escalation</strong></td>
+      <td><span class="code">Backend/controllers/auth.controller.js</span><br/>Lines 40–42</td>
+      <td><span class="code">POST /api/auth/register</span> is public and accepts <span class="code">role: "admin"</span> directly from <span class="code">req.body</span>. Any visitor can self-register as a Platform Admin.</td>
+      <td>Remove <span class="code">"admin"</span> from self-registration roles; allow only <span class="code">customer</span>, <span class="code">restaurant</span>, or <span class="code">delivery</span> (or require admin approval).</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-crit">C-02</span></td>
+      <td><strong>CORS Wildcard Bypass With Credentials Enabled</strong></td>
+      <td><span class="code">Backend/app.js</span><br/>Lines 59–83</td>
+      <td>Although <span class="code">allowedOrigins</span> is defined, the fallback branch executes <span class="code">return callback(null, true)</span> for <em>every</em> origin while <span class="code">credentials: true</span> is set.</td>
+      <td>Reject unrecognized origins in the fallback branch with <span class="code">callback(new Error("CORS not allowed"))</span>.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-crit">C-03</span></td>
+      <td><strong>Hardcoded Admin Credentials &amp; 1-Click Public Admin Login</strong></td>
+      <td><span class="code">Frontend/src/pages/LoginPage.jsx</span> (L12–114);<br/><span class="code">Backend/controllers/auth.controller.js</span> (L115–210)</td>
+      <td>Admin email/password are embedded in client JS with a 1-click button on desktop; backend also accepts hardcoded fallback passwords like <span class="code">Admin@123</span> / <span class="code">Password@123</span>.</td>
+      <td>Remove hardcoded credentials from frontend and fallback password arrays in backend before production launch; gate demo helpers behind <span class="code">NODE_ENV === "development"</span>.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-crit">C-04</span></td>
+      <td><strong>Suspended Accounts Auto-Reactivate on Login</strong></td>
+      <td><span class="code">Backend/controllers/auth.controller.js</span><br/>Lines 215–221</td>
+      <td><span class="code">user.isActive = true;</span> runs unconditionally on every login, overriding Admin fraud suspensions or account deactivations.</td>
+      <td>Check <span class="code">if (!user.isActive)</span> and throw <span class="code">403 Account Suspended</span> instead of resetting <span class="code">isActive</span>.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-crit">C-05</span></td>
+      <td><strong>Order Details IDOR (Missing Ownership Check)</strong></td>
+      <td><span class="code">Backend/controllers/order.controller.js</span><br/>Lines 506–528</td>
+      <td><span class="code">GET /api/orders/:orderId</span> returns full order details, customer email, phone, and address to any authenticated user regardless of ownership.</td>
+      <td>Verify requester is the order's customer, assigned restaurant owner, assigned delivery partner, or an admin.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-crit">C-06</span></td>
+      <td><strong>Cross-Tenant Order Status Tampering</strong></td>
+      <td><span class="code">Backend/controllers/order.controller.js</span><br/>Lines 371–407</td>
+      <td><span class="code">updateOrderStatus</span> checks role transitions but never verifies that a restaurant owns <span class="code">order.restaurant</span> or a rider is assigned to <span class="code">order.deliveryPartner</span>.</td>
+      <td>Enforce strict ownership check (<span class="code">order.restaurant.owner === req.user._id</span> for restaurants; assigned partner match for riders).</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-crit">C-07</span></td>
+      <td><strong>Client-Supplied Add-on Prices Trusted by Backend</strong></td>
+      <td><span class="code">Backend/controllers/order.controller.js</span><br/>Lines 103–109</td>
+      <td>Backend fetches dish prices from MongoDB, but trusts <span class="code">reqItem.addons</span> prices directly from <span class="code">req.body</span> without matching <span class="code">foodDoc.addons</span> or rejecting negative values.</td>
+      <td>Resolve each selected add-on by name/ID from <span class="code">foodDoc.addons</span> in MongoDB and ignore client-supplied add-on prices.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-crit">C-08</span></td>
+      <td><strong>Payment Webhook Bypass &amp; Test Signature Leakage</strong></td>
+      <td><span class="code">Backend/controllers/payment.controller.js</span><br/>Lines 25–85, 197–236</td>
+      <td><span class="code">if (signature &amp;&amp; signature !== expectedSignature)</span> allows unsigned webhook requests to mark any order <span class="code">Paid</span>. Also <span class="code">createPaymentOrder</span> skips order ownership check and returns a valid HMAC <span class="code">testSandboxPayload</span>.</td>
+      <td>Require <span class="code">x-razorpay-signature</span> unconditionally using <span class="code">crypto.timingSafeEqual</span>, verify order ownership, and disable sandbox signatures in production.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-crit">C-09</span></td>
+      <td><strong>White-Screen Crash on Corrupted <span class="code">localStorage</span></strong></td>
+      <td><span class="code">Frontend/src/store/cartSlice.js</span> (L3–11);<br/><span class="code">Frontend/src/store/authSlice.js</span> (L3–13)</td>
+      <td>Top-level <span class="code">JSON.parse(localStorage.getItem(...))</span> lacks <span class="code">try/catch</span>. Any malformed stored value crashes the entire app before React mounts.</td>
+      <td>Wrap <span class="code">localStorage</span> reads in a safe JSON parser helper that falls back to default empty state on parse error.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- HIGH SEVERITY BUGS -->
+<div class="page-break"></div>
+<h1>4. High-Severity Functional &amp; Commerce Bugs (P1)</h1>
+<p>These 9 bugs directly break customer shopping flows, produce inaccurate totals, or cause cross-device data loss.</p>
+
+<table class="report-table">
+  <thead>
+    <tr>
+      <th style="width: 6%;">ID</th>
+      <th style="width: 24%;">Issue Title</th>
+      <th style="width: 22%;">File &amp; Lines</th>
+      <th style="width: 26%;">Observed Problem</th>
+      <th style="width: 22%;">Recommended Fix</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge b-high">H-01</span></td>
+      <td><strong>Guest Users Clicking Wishlist Redirected to Login</strong></td>
+      <td><span class="code">Frontend/src/components/Navbar.jsx</span> (L407–414);<br/><span class="code">Frontend/src/App.jsx</span> (L240–249)</td>
+      <td>Wishlist is visible to logged-out visitors in both desktop and mobile navbars, but <span class="code">/wishlist</span> is wrapped in <span class="code">&lt;ProtectedRoute&gt;</span>, immediately kicking guests to <span class="code">/login</span> without explanation.</td>
+      <td>Either make <span class="code">/wishlist</span> render a friendly guest sign-in prompt/local wishlist or show a clear toast before redirecting.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-high">H-02</span></td>
+      <td><strong>Table Bookings Are <span class="code">localStorage</span>-Only (Not in MongoDB)</strong></td>
+      <td><span class="code">Frontend/src/pages/RestaurantDetailsPage.jsx</span> (L180–187);<br/><span class="code">AdminDashboardPage.jsx</span> (L174–227)</td>
+      <td>Table reservations are saved only in the customer's browser storage. Admins on another browser/device never see customer bookings, and Restaurant Owners have no booking tab.</td>
+      <td>Create a MongoDB <span class="code">TableBooking</span> model and REST endpoints (<span class="code">/api/bookings</span>) shared across Customer, Restaurant, and Admin views.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-high">H-03</span></td>
+      <td><strong>Stale Coupon Discount &amp; Silent Price Jump at Order Creation</strong></td>
+      <td><span class="code">Frontend/src/pages/CartPage.jsx</span> (L180–214);<br/><span class="code">Backend/controllers/order.controller.js</span> (L142–160)</td>
+      <td>Changing item quantities in Cart does not recalculate or clear <span class="code">discountAmount</span> even below <span class="code">minOrderAmount</span>. Backend then silently sets discount to ₹0 and charges full price without warning.</td>
+      <td>Re-validate applied coupon whenever cart subtotal changes, and have <span class="code">createOrder</span> return a 400 error if a supplied coupon is no longer valid.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-high">H-04</span></td>
+      <td><strong>Coupon Usage Limits Not Enforced</strong></td>
+      <td><span class="code">Backend/controllers/user.controller.js</span> (L228–279);<br/><span class="code">order.controller.js</span> (L142–160)</td>
+      <td>Coupon usage counts are incremented, but neither validation nor checkout checks <span class="code">usageLimit</span> or <span class="code">perUserLimit</span>. Users can reuse one-time promo codes infinitely.</td>
+      <td>Check total usage vs <span class="code">usageLimit</span> and user usage count in <span class="code">usedBy</span> vs <span class="code">perUserLimit</span> during both validation and order creation.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-high">H-05</span></td>
+      <td><strong>Fallback Dish &amp; Restaurant IDs Crash Checkout</strong></td>
+      <td><span class="code">OffersPage.jsx</span> (L384–390);<br/><span class="code">HomePage.jsx</span> (L188–193);<br/><span class="code">RestaurantDetailsPage.jsx</span></td>
+      <td>Synthetic IDs (<span class="code">default-offer-rest</span>, <span class="code">zingbite-kitchen</span>, <span class="code">fallback-dish-*</span>) are invalid MongoDB <span class="code">ObjectId</span>s and cause <span class="code">POST /api/orders/create</span> to fail.</td>
+      <td>Disable Add-to-Cart on placeholder fallback items or show a "Backend waking up — retry" banner instead of cartable dummy IDs.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-high">H-06</span></td>
+      <td><strong>Add-on Price Discrepancies Across Food, Cart &amp; Checkout</strong></td>
+      <td><span class="code">CartPage.jsx</span> (L35–42, L211–213);<br/><span class="code">CheckoutPage.jsx</span> (L39–42);<br/><span class="code">cartSlice.js</span> (L55–58)</td>
+      <td>Cart row display excludes add-ons; Checkout <span class="code">subtotal</span> omits add-ons entirely; adding the same dish twice with different add-ons discards the new add-ons.</td>
+      <td>Include add-ons in Cart row totals and Checkout subtotal, and key cart items by <span class="code">food._id + sorted addons</span>.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-high">H-07</span></td>
+      <td><strong>Navbar Location Picker Breaks Profile Delete &amp; Surge Coordinates</strong></td>
+      <td><span class="code">Navbar.jsx</span> (L144–158);<br/><span class="code">MyProfilePage.jsx</span> (L165–185);<br/><span class="code">CheckoutPage.jsx</span> (L44–80)</td>
+      <td>Navbar prepends a synthetic address lacking <span class="code">_id</span> and <span class="code">location.coordinates</span>. Profile Delete calls <span class="code">DELETE /users/addresses/undefined</span>, and Checkout falls back to hardcoded coordinates.</td>
+      <td>Include <span class="code">location: { type: "Point", coordinates: [lng, lat] }</span>, persist via <span class="code">POST /users/addresses</span>, and guard delete buttons when <span class="code">_id</span> is absent.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-high">H-08</span></td>
+      <td><strong>No <span class="code">401</span> Expired-Session Handling in Axios</strong></td>
+      <td><span class="code">Frontend/src/services/api.js</span><br/>Lines 31–47</td>
+      <td>When a JWT expires, Redux remains <span class="code">isAuthenticated: true</span> while every protected API request fails silently with 401.</td>
+      <td>Add a response interceptor for 401 errors that clears credentials/localStorage and redirects cleanly to <span class="code">/login</span>.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-high">H-09</span></td>
+      <td><strong>Optional Phone Signup Saves Fake Shared Number (<span class="code">9845000000</span>)</strong></td>
+      <td><span class="code">RegisterPage.jsx</span> (L33–36);<br/><span class="code">Backend/controllers/auth.controller.js</span> (L31–33)</td>
+      <td>UI marks Phone as optional but substitutes <span class="code">"9845000000"</span> to satisfy backend validation. Delivery riders get a fake contact number on orders.</td>
+      <td>Make <span class="code">phone</span> truly optional in <span class="code">auth.controller.js</span> &amp; <span class="code">User.model.js</span>, and prompt for a real phone number at Checkout if missing.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- MEDIUM SEVERITY ISSUES -->
+<div class="page-break"></div>
+<h1>5. Medium-Severity Reliability &amp; API Sync Issues (P2)</h1>
+
+<table class="report-table">
+  <thead>
+    <tr>
+      <th style="width: 6%;">ID</th>
+      <th style="width: 26%;">Issue</th>
+      <th style="width: 24%;">Location</th>
+      <th style="width: 44%;">Details &amp; Impact</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge b-med">M-01</span></td>
+      <td><strong>Missing 404 Catch-All Route</strong></td>
+      <td><span class="code">Frontend/src/App.jsx</span> (L282)</td>
+      <td>No <span class="code">&lt;Route path="*" /&gt;</span> exists. Navigating to any mistyped or unknown URL renders an empty white/dark void between Navbar and Footer.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-med">M-02</span></td>
+      <td><strong>Broken / Misleading Footer Links</strong></td>
+      <td><span class="code">Frontend/src/components/Footer.jsx</span> (L47–74)</td>
+      <td>"Active Promo Offers" points to <span class="code">/cart</span> instead of <span class="code">/offers</span>. All three Partner Portal links point to <span class="code">/login</span> even when the user is already signed in.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-med">M-03</span></td>
+      <td><strong>Admin Risk Overrides Reset on Refresh</strong></td>
+      <td><span class="code">AdminDashboardPage.jsx</span></td>
+      <td>Reclassifying an order's risk tier (High/Medium/Low) writes only to React <span class="code">localRiskOverrides</span> state and disappears after reloading the page.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-med">M-04</span></td>
+      <td><strong>Fragile <span class="code">Promise.all</span> &amp; Silent Error Swallowing</strong></td>
+      <td><span class="code">HomePage.jsx</span> (L124–158);<br/><span class="code">AdminDashboardPage.jsx</span></td>
+      <td>HomePage catches errors with an empty <span class="code">catch {}</span> and renders blank sections with no Retry button (especially noticeable during Render 30–50s free-tier cold starts). AdminDashboard's 10-call <span class="code">Promise.all</span> fails completely if any single endpoint errors.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-med">M-05</span></td>
+      <td><strong>Unhandled Rejection on Kitchen Open/Close Toggle</strong></td>
+      <td><span class="code">RestaurantDashboardPage.jsx</span> (L217–225)</td>
+      <td>Calls <span class="code">api.put(`/restaurants/${restaurant._id}`)</span> without <span class="code">try/catch</span> or null check on <span class="code">restaurant?._id</span>.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-med">M-06</span></td>
+      <td><strong>Static Fake "Socket.IO Live Connected" Badge</strong></td>
+      <td><span class="code">OrderTrackingPage.jsx</span> (L137–140)</td>
+      <td>Always shows a green pulsing "Socket.IO Live Connected" pill even when offline or when Socket.IO fails to connect.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-med">M-07</span></td>
+      <td><strong>Offers Auto-Expire Timers Not Synced With Cart/Backend</strong></td>
+      <td><span class="code">OffersPage.jsx</span> (L342–376);<br/><span class="code">CartPage.jsx</span> (L70–99)</td>
+      <td>Client-side countdown expiry on <span class="code">/offers</span> is independent of <span class="code">Coupon.validUntil</span> in MongoDB; expired fallback codes can still differ from Cart validation behavior.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-med">M-08</span></td>
+      <td><strong>Refund Requests Permitted on Unpaid COD Orders</strong></td>
+      <td><span class="code">OrderTrackingPage.jsx</span> (L168–176);<br/><span class="code">order.controller.js</span> (L585–636)</td>
+      <td>Allows submitting a Refund Request for cancelled COD orders where <span class="code">paymentStatus === "Pending"</span> (no money was ever collected).</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- UX, MOBILE & PERFORMANCE -->
+<h1>6. UX, Navigation, Mobile &amp; Performance Problems</h1>
+
+<table class="report-table">
+  <thead>
+    <tr>
+      <th style="width: 6%;">ID</th>
+      <th style="width: 26%;">Problem Area</th>
+      <th style="width: 24%;">Location</th>
+      <th style="width: 44%;">User Impact &amp; Fix Recommendation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge b-ux">U-01</span></td>
+      <td><strong>Silent Cart Wipe Across Restaurants</strong></td>
+      <td><span class="code">cartSlice.js</span> (L33–42)</td>
+      <td>Adding a dish from Restaurant B silently deletes all existing items from Restaurant A. Show a "Replace Cart?" confirmation dialog before clearing.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-ux">U-02</span></td>
+      <td><strong>Desktop Navbar Missing Search Link</strong></td>
+      <td><span class="code">Navbar.jsx</span> (L378–385)</td>
+      <td>Desktop Search link is commented out, leaving desktop users on inner pages (<span class="code">/offers</span>, <span class="code">/restaurants</span>, <span class="code">/cart</span>) with no navbar path to <span class="code">/search</span>.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-ux">U-03</span></td>
+      <td><strong>Internal Assignment Labels Exposed in Live UI</strong></td>
+      <td><span class="code">CheckoutPage.jsx</span> (L236);<br/><span class="code">OrderTrackingPage.jsx</span> (L183, L274);<br/><span class="code">SearchResultsPage.jsx</span> (L76)</td>
+      <td>End users see developer task tags such as "(Task 2)", "(Task 3)", "(Task 4)", and "(Task 5)" in headings and subtitles. Replace with clean customer-facing copy.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-ux">U-04</span></td>
+      <td><strong>"Explore All Foods" Loses State on Refresh / Back</strong></td>
+      <td><span class="code">HomePage.jsx</span> (L164–180)</td>
+      <td>Uses local React state (<span class="code">showAllFoods</span>) instead of a URL route or query parameter (<span class="code">/?view=foods</span>), so pressing Back from a food detail page resets the user to the Home overview.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-ux">U-05</span></td>
+      <td><strong>Large Single JS Bundle (~843 kB, No Code Splitting)</strong></td>
+      <td><span class="code">Frontend/src/App.jsx</span> (L22–43)</td>
+      <td>All 18 pages (including heavy Admin, Restaurant, and Delivery dashboards) are statically imported in the initial bundle. Use <span class="code">React.lazy()</span> + <span class="code">Suspense</span> to cut initial mobile load time dramatically.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-ux">U-06</span></td>
+      <td><strong>Hardcoded Demo Fallbacks on Tracking &amp; Checkout</strong></td>
+      <td><span class="code">OrderTrackingPage.jsx</span> (L228, L287);<br/><span class="code">CheckoutPage.jsx</span> (L78–79)</td>
+      <td>Displays hardcoded rider phone (<span class="code">9740055667</span>), fallback distance (<span class="code">3.5 km</span>), and hardcoded Indiranagar coordinates when adding a new address.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- LINTER SUMMARY -->
+<h1>7. Static Code Analysis (<span class="code">oxlint</span>) Findings</h1>
+<p>
+  Running <span class="code">npm run lint</span> inside <span class="code">Frontend/</span> scanned 29 files against 104 rules and reported
+  <strong>0 Errors</strong> and <strong>32 Warnings</strong> grouped into 4 categories:
+</p>
+<ul>
+  <li><strong>Missing <span class="code">useEffect</span> Dependencies:</strong> <span class="code">SearchResultsPage.jsx</span> (L62), <span class="code">CheckoutPage.jsx</span> (L68), and <span class="code">OrderTrackingPage.jsx</span> (L67) risk stale closures or missed re-fetches.</li>
+  <li><strong>Synchronous <span class="code">setState</span> Inside <span class="code">useEffect</span> (Cascading Renders):</strong> <span class="code">OrderTrackingPage.jsx</span> (L50), <span class="code">RestaurantDashboardPage.jsx</span> (L84), and <span class="code">AdminDashboardPage.jsx</span> (L296).</li>
+  <li><strong>Impure Function Calls During Render (React Compiler):</strong> <span class="code">Date.now()</span> in <span class="code">OffersPage.jsx</span> (L367) and <span class="code">new Date().getFullYear()</span> in <span class="code">Footer.jsx</span> (L99).</li>
+  <li><strong>Unused Imports &amp; State Variables:</strong> <span class="code">Sparkles</span>, <span class="code">Zap</span>, <span class="code">SlidersHorizontal</span>, <span class="code">Clock</span>, <span class="code">Star</span>, <span class="code">setMinPrice</span>, and <span class="code">meta</span> in <span class="code">SearchResultsPage.jsx</span> (L5–31).</li>
+</ul>
+
+<!-- PRIORITIZED ROADMAP -->
+<h1>8. Prioritized Remediation Roadmap</h1>
+<table class="report-table">
+  <thead>
+    <tr>
+      <th style="width: 14%;">Priority</th>
+      <th style="width: 24%;">Phase Focus</th>
+      <th style="width: 62%;">Recommended Action Items</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge b-crit">Phase 1 (P0)</span></td>
+      <td><strong>Security &amp; Crash Hardening</strong></td>
+      <td>Block <span class="code">role: "admin"</span> on public register; fix CORS origin rejection; add order/restaurant/rider ownership checks; validate add-on prices from DB; enforce webhook HMAC unconditionally; prevent suspended users from logging in; add safe <span class="code">localStorage</span> parsing in Redux slices.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-high">Phase 2 (P1)</span></td>
+      <td><strong>Cart, Pricing &amp; Auth Accuracy</strong></td>
+      <td>Fix add-on totals in Cart &amp; Checkout; auto-recalculate/re-validate coupons on quantity change; enforce coupon usage limits; add Axios 401 logout interceptor; pass real coordinates from Navbar Location Drawer; fix optional phone handling without dummy <span class="code">9845000000</span>.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-med">Phase 3 (P2)</span></td>
+      <td><strong>Persistence &amp; Reliability</strong></td>
+      <td>Move Table Bookings &amp; Admin Risk Overrides to MongoDB APIs; replace <span class="code">Promise.all</span> with <span class="code">Promise.allSettled</span> + cold-start retry UI; add a 404 NotFound page; fix Footer links; gate refunds to paid orders only; bind Socket.IO badge to real connection state.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-ux">Phase 4 (P3)</span></td>
+      <td><strong>UX Polish &amp; Performance</strong></td>
+      <td>Add "Replace Cart?" confirmation modal; restore desktop Search link; remove "(Task X)" labels; persist Explore All Foods via URL param; implement <span class="code">React.lazy()</span> code splitting; clean up all 32 <span class="code">oxlint</span> warnings.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Conclusion:</strong> ZingBite demonstrates a rich full-stack architecture and modern UI/UX across customer, partner, and admin workflows.
+  Addressing Phase 1 (Security) and Phase 2 (Cart/Checkout Pricing &amp; Session Integrity) will immediately elevate the platform from a feature-rich prototype to a reliable, production-ready system.
+</div>
+
+<div class="footer-note">
+  ZingBite Project &amp; QA Audit Report &bull; Generated Read-Only (No Project Source Code Modified) &bull; December 7, 2026
+</div>
+
+</body>
+</html>
